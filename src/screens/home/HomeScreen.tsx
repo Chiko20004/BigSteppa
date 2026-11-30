@@ -1,11 +1,13 @@
-import { Target } from 'lucide-react'
+import { Settings } from 'lucide-react'
 import { useState } from 'react'
 import { useAppData } from '../../app/AppData'
 import { useWorkoutLauncher } from '../../app/WorkoutLauncher'
 import type { Tab } from '../../app/tabs'
 import { dataOr, useLiveDoc, useLiveQuery } from '../../hooks/useLive'
 import { resolveGoals } from '../../logic/goals'
+import { addDays } from '../../logic/dates'
 import { liftChange, relativeDay, sessionLabel, weekOf, type LiftChange } from '../../logic/home'
+import { weeklyStreak } from '../../logic/streaks'
 import { dayTotals } from '../../logic/nutrition'
 import { progressionSeries } from '../../logic/progression'
 import { dayRef } from '../../lib/refs'
@@ -14,12 +16,13 @@ import type { GymWorkout, Workout } from '../../model/types'
 import { formatDelta, formatKg, formatLongDate } from '../../ui/format'
 import { Plate } from '../../ui/Plate'
 import { GoalsSheet } from '../goals/GoalsSheet'
+import { SettingsSheet } from '../settings/SettingsSheet'
 import { TrackedLiftsSheet } from './TrackedLiftsSheet'
 
 export function HomeScreen({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
   const { today } = useAppData()
   const { active, startOrResume } = useWorkoutLauncher()
-  const [sheet, setSheet] = useState<'goals' | 'lifts' | null>(null)
+  const [sheet, setSheet] = useState<'goals' | 'lifts' | 'settings' | null>(null)
 
   return (
     <div className="flex flex-col gap-6 px-5 pt-3 pb-6">
@@ -30,11 +33,11 @@ export function HomeScreen({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
         </div>
         <button
           type="button"
-          onClick={() => setSheet('goals')}
-          aria-label="Goals"
+          onClick={() => setSheet('settings')}
+          aria-label="Settings"
           className="-mr-2 flex size-11 items-center justify-center rounded-full text-muted active:bg-iron-2"
         >
-          <Target size={24} />
+          <Settings size={24} />
         </button>
       </header>
 
@@ -63,6 +66,7 @@ export function HomeScreen({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
 
       {sheet === 'goals' && <GoalsSheet onClose={() => setSheet(null)} />}
       {sheet === 'lifts' && <TrackedLiftsSheet onClose={() => setSheet(null)} />}
+      {sheet === 'settings' && <SettingsSheet onClose={() => setSheet(null)} />}
     </div>
   )
 }
@@ -225,14 +229,24 @@ function LiftCard({ exerciseId }: { exerciseId: string }) {
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const
 const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const
 
+/** How far back the streak looks; a longer streak shows as "26+". */
+const STREAK_WEEKS = 26
+
 function WeekSection() {
-  const { uid, today } = useAppData()
+  const { uid, today, settings } = useAppData()
   const week = weekOf(today)
   const from = week[0] ?? today
   const to = week[6] ?? today
   const workouts = useLiveQuery(`week/${uid}/${from}`, () => workoutsBetweenQuery(uid, from, to))
   const trained = new Set(dataOr(workouts, []).map((w) => w.date))
-  const sessions = dataOr(workouts, []).length
+  const streakFrom = addDays(from, -7 * STREAK_WEEKS)
+  const recent = useLiveQuery(`streak/${uid}/${streakFrom}`, () => workoutsBetweenQuery(uid, streakFrom, today))
+  const target = settings.weeklyTarget
+  const streak = weeklyStreak(
+    dataOr(recent, []).map((w) => w.date),
+    today,
+    target,
+  )
 
   return (
     <section>
@@ -261,9 +275,17 @@ function WeekSection() {
           )
         })}
       </ol>
-      <p className="mt-2.5 text-[15px] text-muted">
-        {sessions === 0 ? 'No sessions yet this week.' : `${sessions} ${sessions === 1 ? 'session' : 'sessions'} this week.`}
-      </p>
+      <div className="mt-3 flex items-baseline justify-between gap-3">
+        <p className={`text-[15px] ${streak.hitThisWeek ? 'text-plate-green' : 'text-muted'}`}>
+          {streak.thisWeek} of {target} this week{streak.hitThisWeek ? ', target hit' : ''}
+        </p>
+        {streak.weeks > 0 && (
+          <p className="flex items-baseline gap-1.5">
+            <span className="numeral text-[22px]">{streak.weeks >= STREAK_WEEKS ? `${STREAK_WEEKS}+` : streak.weeks}</span>
+            <span className="text-[15px] text-muted">{streak.weeks === 1 ? 'week streak' : 'weeks in a row'}</span>
+          </p>
+        )}
+      </div>
     </section>
   )
 }

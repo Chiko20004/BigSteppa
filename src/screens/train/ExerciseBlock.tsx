@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useAppData } from '../../app/AppData'
 import { dataOr, useLiveQuery } from '../../hooks/useLive'
 import { workingSets } from '../../logic/progression'
+import { bestsBefore, findPRs, type PRHit } from '../../logic/prs'
 import { justLogged } from '../../logic/restTimer'
 import {
   fillFromHint,
@@ -10,6 +11,7 @@ import {
   isLogged,
   nextSet,
   previousSets,
+  setFromDraft,
   setLabels,
   startingSets,
   type EntryDraft,
@@ -28,17 +30,34 @@ interface ExerciseBlockProps {
   onRemove: () => void
   /** Called when a row goes from empty to logged (starts the rest timer). */
   onSetLogged: () => void
+  /** This exercise's record sets right now, for the summary after the workout. */
+  onPRs: (key: string, hits: PRHit[]) => void
 }
 
+/** All of an exercise's history, so records are checked against everything you've done. */
+const HISTORY_LIMIT = 300
+
 /** One exercise in a session: last time's sets, and a row per set this time. */
-export function ExerciseBlock({ entry, workout, onChange, onRemove, onSetLogged }: ExerciseBlockProps) {
+export function ExerciseBlock({ entry, workout, onChange, onRemove, onSetLogged, onPRs }: ExerciseBlockProps) {
   const { uid, exercisesById } = useAppData()
   const [confirmRemove, setConfirmRemove] = useState(false)
-  const history = useLiveQuery(`history/${uid}/${entry.exerciseId}`, () =>
-    exerciseHistoryQuery(uid, entry.exerciseId, 4),
+  const history = useLiveQuery(`editorHistory/${uid}/${entry.exerciseId}`, () =>
+    exerciseHistoryQuery(uid, entry.exerciseId, HISTORY_LIMIT),
   )
-  const previous = previousSets(dataOr(history, []), entry.exerciseId, workout)
+  const past = dataOr(history, [])
+  const previous = previousSets(past, entry.exerciseId, workout)
   const ready = history.status !== 'loading'
+
+  const sets = entry.sets.map(setFromDraft)
+  const prs = findPRs(sets, bestsBefore(past, entry.exerciseId, workout))
+  const hits: PRHit[] = [...prs].flatMap(([i, kinds]) => {
+    const set = sets[i]
+    return set ? [{ exerciseId: entry.exerciseId, set, kinds }] : []
+  })
+  const hitsKey = JSON.stringify(hits)
+  useEffect(() => {
+    onPRs(entry.key, JSON.parse(hitsKey) as PRHit[])
+  }, [entry.key, hitsKey, onPRs])
 
   // A just-added exercise gets one row per set from last time, once that has loaded.
   useEffect(() => {
@@ -93,6 +112,7 @@ export function ExerciseBlock({ entry, workout, onChange, onRemove, onSetLogged 
             <SetRow
               key={i}
               label={labels[i] ?? ''}
+              pr={prs.has(i)}
               set={set}
               hint={hint}
               logged={isLogged(set)}
@@ -119,6 +139,7 @@ export function ExerciseBlock({ entry, workout, onChange, onRemove, onSetLogged 
 
 function SetRow({
   label,
+  pr,
   set,
   hint,
   logged,
@@ -126,6 +147,8 @@ function SetRow({
   onRemove,
 }: {
   label: string
+  /** This set beats everything before it. */
+  pr: boolean
   set: SetDraft
   hint: WorkSet | null
   logged: boolean
@@ -140,12 +163,20 @@ function SetRow({
         type="button"
         role="cell"
         onClick={() => onChange({ ...set, warmup: !set.warmup })}
-        aria-label={set.warmup ? 'Warmup set, tap to make it a working set' : `Set ${label}, tap to mark as warmup`}
-        className={`numeral mx-auto flex size-9 items-center justify-center rounded-full text-[17px] ${
-          set.warmup ? 'bg-plate-yellow/15 text-plate-yellow' : 'text-chalk'
+        aria-label={
+          set.warmup
+            ? 'Warmup set, tap to make it a working set'
+            : `Set ${label}${pr ? ', personal record' : ''}, tap to mark as warmup`
+        }
+        className={`numeral mx-auto flex size-9 items-center justify-center rounded-full ${
+          set.warmup
+            ? 'bg-plate-yellow/15 text-[17px] text-plate-yellow'
+            : pr
+              ? 'animate-pr-pop bg-plate-green text-[13px] text-iron'
+              : 'text-[17px] text-chalk'
         }`}
       >
-        {label}
+        {pr ? 'PR' : label}
       </button>
       <input
         role="cell"

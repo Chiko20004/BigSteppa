@@ -67,8 +67,10 @@ export const workoutRef = (uid: string, id: string): DocumentReference<Workout> 
 export const foodsCol = (uid: string): CollectionReference<Food> =>
   collection(db, 'users', uid, 'foods').withConverter(foodConverter)
 
-export const dayRef = (uid: string, date: LocalDate): DocumentReference<DayLog> =>
-  doc(db, 'users', uid, 'days', date).withConverter(dayConverter)
+export const daysCol = (uid: string): CollectionReference<DayLog> =>
+  collection(db, 'users', uid, 'days').withConverter(dayConverter)
+
+export const dayRef = (uid: string, date: LocalDate): DocumentReference<DayLog> => doc(daysCol(uid), date)
 
 export const weighInsCol = (uid: string): CollectionReference<WeighIn> =>
   collection(db, 'users', uid, 'weighIns').withConverter(weighInConverter)

@@ -18,10 +18,12 @@ src/
     restTimer.ts             Rest countdown
     food.ts                  Open Food Facts parsing, portions, food library search, food forms
     progress.ts              Chart metrics, PRs, exercises used, bodyweight 7-day average
+    prs.ts, streaks.ts       Live records while you lift, weekly training and protein streaks
+    backup.ts                The backup file format
   lib/                       Firebase layer (paths, reads, writes)
   hooks/                     Live Firestore data, today's date
   app/                       Shared app data, tabs, tab bar
-  screens/                   Home, goals, Train, Food, Progress (charts, records, two-session compare, weight)
+  screens/                   Home, goals, Train, Food, Progress, Settings (backup, targets, sign out)
   ui/                        Plate rings, sheets, form fields, number formatting
   index.css                  The color scheme: edit the @theme block to re-skin the app
 firestore.rules              Only you can read or write your data

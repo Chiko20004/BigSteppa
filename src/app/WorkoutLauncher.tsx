@@ -8,6 +8,7 @@ import { startGymWorkout } from '../lib/workouts'
 import type { GymWorkout, SportWorkout, Workout } from '../model/types'
 import { SportSheet } from '../screens/train/SportSheet'
 import { WorkoutEditorSheet } from '../screens/train/WorkoutEditorSheet'
+import { WorkoutSummarySheet, type WorkoutSummary } from '../screens/train/WorkoutSummarySheet'
 import { useAppData } from './AppData'
 
 interface WorkoutLauncher {
@@ -23,6 +24,8 @@ interface WorkoutLauncher {
   /** ± seconds on the running rest; also becomes your default rest length. */
   adjustRest: (deltaSeconds: number) => void
   stopRest: () => void
+  /** Shows the post-workout summary once the workout screen closes. */
+  showSummary: (summary: WorkoutSummary) => void
 }
 
 export interface Rest {
@@ -52,6 +55,7 @@ export function WorkoutLauncherProvider({ children }: { children: ReactNode }) {
       : null
   const [open, setOpen] = useState<Open>(null)
   const [rest, setRest] = useState<Rest | null>(null)
+  const [summary, setSummary] = useState<WorkoutSummary | null>(null)
   // Stable, so the rest bar's auto-hide timer isn't reset by unrelated re-renders.
   const stopRest = useCallback(() => setRest(null), [])
 
@@ -76,6 +80,7 @@ export function WorkoutLauncherProvider({ children }: { children: ReactNode }) {
       updateSettings(uid, { restSeconds: total })
     },
     stopRest,
+    showSummary: setSummary,
   }
 
   const close = () => setOpen(null)
@@ -85,6 +90,7 @@ export function WorkoutLauncherProvider({ children }: { children: ReactNode }) {
       {children}
       {open?.kind === 'gym' && <WorkoutEditorSheet key={open.workout.id} workout={open.workout} onClose={close} />}
       {open?.kind === 'sport' && <SportSheet key={open.workout?.id ?? 'new'} workout={open.workout} onClose={close} />}
+      {summary && !open && <WorkoutSummarySheet summary={summary} onClose={() => setSummary(null)} />}
     </LauncherContext.Provider>
   )
 }

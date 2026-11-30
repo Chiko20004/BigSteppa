@@ -1,6 +1,6 @@
-import { deleteField, setDoc, updateDoc } from 'firebase/firestore'
-import type { FoodLogEntry, LocalDate } from '../model/types'
-import { dayRef } from './refs'
+import { deleteField, query, setDoc, updateDoc, where, type Query } from 'firebase/firestore'
+import type { DayLog, FoodLogEntry, LocalDate } from '../model/types'
+import { dayRef, daysCol } from './refs'
 import { fireAndForget } from './sync'
 
 /**
@@ -27,3 +27,7 @@ export function removeFood(uid: string, date: LocalDate, entryId: string): void 
     'remove food entry',
   )
 }
+
+/** Food logs from `from` onwards (one document per day). */
+export const daysSinceQuery = (uid: string, from: LocalDate): Query<DayLog> =>
+  query(daysCol(uid), where('date', '>=', from))

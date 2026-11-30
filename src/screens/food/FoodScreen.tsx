@@ -1,12 +1,14 @@
 import { ChevronLeft, ChevronRight, ScanBarcode } from 'lucide-react'
 import { useState } from 'react'
 import { useAppData } from '../../app/AppData'
-import { dataOr, useLiveDoc } from '../../hooks/useLive'
+import { dataOr, useLiveDoc, useLiveQuery } from '../../hooks/useLive'
 import { addDays } from '../../logic/dates'
 import { resolveGoals } from '../../logic/goals'
 import { relativeDay } from '../../logic/home'
 import { dayTotals, remaining, timeline } from '../../logic/nutrition'
+import { daysSinceQuery } from '../../lib/foodLog'
 import { dayRef } from '../../lib/refs'
+import { dayStreak } from '../../logic/streaks'
 import type { FoodLogEntry } from '../../model/types'
 import { formatInt, formatKg, formatShortDate } from '../../ui/format'
 import { EntrySheet } from './EntrySheet'
@@ -59,6 +61,7 @@ export function FoodScreen() {
       <section className="flex flex-col gap-3" aria-label="Totals">
         <MacroBar label="Calories" unit="kcal" value={totals.kcal} goal={goals.calories?.value ?? null} color="bg-plate-red" />
         <MacroBar label="Protein" unit="g" value={totals.proteinG} goal={goals.proteinG?.value ?? null} color="bg-plate-blue" />
+        {goals.proteinG && <ProteinStreak goal={goals.proteinG.value} />}
       </section>
 
       <div className="grid grid-cols-[1fr_auto] gap-3">
@@ -154,5 +157,24 @@ function MacroBar({
         <div className={`h-full ${color} transition-[width] duration-500`} style={{ width: `${fraction * 100}%` }} />
       </div>
     </div>
+  )
+}
+
+/** How far back the protein streak looks; a longer one shows as "60+". */
+const PROTEIN_STREAK_DAYS = 60
+
+/** Days in a row you've hit your protein goal (today counts once it's hit). */
+function ProteinStreak({ goal }: { goal: number }) {
+  const { uid, today } = useAppData()
+  const from = addDays(today, -PROTEIN_STREAK_DAYS)
+  const days = dataOr(useLiveQuery(`proteinDays/${uid}/${from}`, () => daysSinceQuery(uid, from)), [])
+  const met = new Set(days.filter((d) => dayTotals(d).proteinG >= goal).map((d) => d.date))
+  const streak = dayStreak(met, today)
+  if (streak === 0) return null
+  return (
+    <p className="flex items-baseline gap-1.5 text-[15px] text-muted">
+      <span className="numeral text-[20px] text-plate-blue">{streak >= PROTEIN_STREAK_DAYS ? `${PROTEIN_STREAK_DAYS}+` : streak}</span>
+      {streak === 1 ? 'day' : 'days in a row'} hitting your protein goal
+    </p>
   )
 }

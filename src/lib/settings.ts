@@ -11,6 +11,7 @@ type EditableSettings = Pick<
   | 'trackedExerciseIds'
   | 'activeWorkoutId'
   | 'restSeconds'
+  | 'weeklyTarget'
 >
 
 /** Changes only the fields given; everything else in settings is kept. */

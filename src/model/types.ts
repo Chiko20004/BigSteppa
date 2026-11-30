@@ -40,6 +40,8 @@ export interface UserSettings {
   activeWorkoutId: string | null
   /** Rest timer length; the ± buttons on the timer change it. */
   restSeconds: number
+  /** Gym or sport sessions a week that keep the training streak going. */
+  weeklyTarget: number
   /** Version of the built-in exercise list already copied into this account. */
   seededExercisesVersion: number
   updatedAt: Millis
@@ -53,6 +55,7 @@ export function defaultSettings(now: Millis): UserSettings {
     trackedExerciseIds: [],
     activeWorkoutId: null,
     restSeconds: 120,
+    weeklyTarget: 3,
     seededExercisesVersion: 0,
     updatedAt: now,
   }

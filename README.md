@@ -17,10 +17,11 @@ src/
     workoutEditor.ts         Set rows, last-time hints, sport form
     restTimer.ts             Rest countdown
     food.ts                  Open Food Facts parsing, portions, food library search, food forms
+    progress.ts              Chart metrics, PRs, exercises used, bodyweight 7-day average
   lib/                       Firebase layer (paths, reads, writes)
   hooks/                     Live Firestore data, today's date
   app/                       Shared app data, tabs, tab bar
-  screens/                   Home, goals, Train (workouts, sport), Food (search, scan, portions)
+  screens/                   Home, goals, Train, Food, Progress (charts, records, two-session compare, weight)
   ui/                        Plate rings, sheets, form fields, number formatting
   index.css                  The color scheme: edit the @theme block to re-skin the app
 firestore.rules              Only you can read or write your data

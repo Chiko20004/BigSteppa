@@ -4,9 +4,9 @@ import { useTab } from './app/tabs'
 import { WorkoutLauncherProvider } from './app/WorkoutLauncher'
 import { SignIn } from './auth/SignIn'
 import { useAuth } from './auth/useAuth'
-import { ComingNext } from './screens/ComingNext'
 import { FoodScreen } from './screens/food/FoodScreen'
 import { HomeScreen } from './screens/home/HomeScreen'
+import { ProgressScreen } from './screens/progress/ProgressScreen'
 import { TrainScreen } from './screens/train/TrainScreen'
 
 export default function App() {
@@ -36,9 +36,7 @@ function Shell() {
         {tab === 'home' && <HomeScreen onNavigate={setTab} />}
         {tab === 'train' && <TrainScreen />}
         {tab === 'food' && <FoodScreen />}
-        {tab === 'progress' && (
-          <ComingNext title="Progress" text="Charts, two-date comparisons and your weight trend arrive once logging is in." />
-        )}
+        {tab === 'progress' && <ProgressScreen />}
       </main>
       <TabBar current={tab} onChange={setTab} />
     </WorkoutLauncherProvider>

@@ -42,6 +42,15 @@ users/{uid}/days/{date}      everything eaten that day, keyed by entry id
 4. **Web config:** Project Overview → Add app → Web (`</>`), no Firebase Hosting. Copy `.env.example` to `.env.local` and fill in the four values from `firebaseConfig`.
 5. **Publish the rules:** paste `firestore.rules` into Firestore → Rules → Publish. (Or with the CLI: `npx firebase-tools deploy --only firestore --project <your-project-id>`, which also creates the index.)
 
+## Hosting (Cloudflare Workers)
+
+The app is served as static files by a Worker named `bigsteppa` (see `wrangler.jsonc`).
+Every push to `main` rebuilds and redeploys it.
+
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Build variables (Settings → Build → Build variables and secrets): the four `VITE_FIREBASE_*` values from `.env.local`
+
 ## Scripts
 
 ```

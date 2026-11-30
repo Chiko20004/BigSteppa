@@ -1,0 +1,29 @@
+import { deleteField, setDoc, updateDoc } from 'firebase/firestore'
+import type { FoodLogEntry, LocalDate } from '../model/types'
+import { dayRef } from './refs'
+import { fireAndForget } from './sync'
+
+/**
+ * Adds or replaces one entry in that day's log. Only this entry's field is
+ * written, so it merges with any other entry added offline on the same day.
+ */
+export function logFood(uid: string, date: LocalDate, entry: FoodLogEntry): void {
+  fireAndForget(
+    setDoc(
+      dayRef(uid, date),
+      { date, entries: { [entry.id]: entry }, updatedAt: Date.now() },
+      { merge: true },
+    ),
+    `log food "${entry.name}"`,
+  )
+}
+
+export function removeFood(uid: string, date: LocalDate, entryId: string): void {
+  fireAndForget(
+    updateDoc(dayRef(uid, date), {
+      [`entries.${entryId}`]: deleteField(),
+      updatedAt: Date.now(),
+    }),
+    'remove food entry',
+  )
+}

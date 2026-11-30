@@ -20,7 +20,6 @@ function messageFor(error: unknown): string {
   return 'Sign-in failed. Try again.'
 }
 
-// Functional placeholder; the real design comes with the rest of the screens.
 export function SignIn() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -41,11 +40,12 @@ export function SignIn() {
   }
 
   const input =
-    'w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-3 text-base text-neutral-100 outline-none focus:border-neutral-500'
+    'w-full rounded-lg border border-transparent bg-iron-2 px-4 py-3 text-[17px] outline-none placeholder:text-muted/60 focus:border-muted'
 
   return (
     <form onSubmit={submit} className="mx-auto flex w-full max-w-sm flex-col gap-3">
-      <h1 className="mb-4 text-2xl font-semibold text-neutral-100">Sign in</h1>
+      <h1 className="text-[40px] leading-none font-black tracking-tight [font-stretch:62%]">BigSteppa</h1>
+      <p className="mb-6 text-muted">Sign in to pick up where you left off.</p>
       <input
         className={input}
         type="email"
@@ -64,11 +64,11 @@ export function SignIn() {
         onChange={(e) => setPassword(e.target.value)}
         required
       />
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-[15px] text-plate-yellow">{error}</p>}
       <button
         type="submit"
         disabled={busy}
-        className="mt-2 rounded-xl bg-neutral-100 py-3 font-medium text-neutral-950 disabled:opacity-50"
+        className="mt-2 rounded-2xl bg-chalk py-3.5 text-[17px] font-semibold text-iron disabled:opacity-50"
       >
         {busy ? 'Signing in…' : 'Sign in'}
       </button>

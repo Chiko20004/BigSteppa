@@ -12,14 +12,14 @@ src/
     dates.ts                 Local calendar days (DST-safe)
     progression.ts           Best set, estimated 1RM, volume, two-date comparison
     nutrition.ts             Portion macros, daily totals, food timeline
-  lib/                       Firebase layer:
-    firebase.ts              App, auth, offline cache
-    refs.ts                  Every Firestore path, typed
-    setup.ts                 First-login setup and exercise seeding
-    exercises.ts             Add / archive exercises
-    workouts.ts              Save workouts, query sessions by exercise
-    foodLog.ts               Add / remove food entries
-    sync.ts                  Write helper (never wait on the network)
+    goals.ts, goalsForm.ts   Calorie/protein calculator, manual overrides, form validation
+    home.ts                  Session names, week strip, lift change vs last time
+  lib/                       Firebase layer (paths, reads, writes)
+  hooks/                     Live Firestore data, today's date
+  app/                       Shared app data, tabs, tab bar
+  screens/                   Home, goals, tracked lifts (Train, Food, Progress next)
+  ui/                        Plate rings, sheets, form fields, number formatting
+  index.css                  The color scheme: edit the @theme block to re-skin the app
 firestore.rules              Only you can read or write your data
 firestore.indexes.json       Index for "every session with exercise X"
 ```
@@ -32,6 +32,7 @@ users/{uid}/exercises/{id}   built-in + custom exercises (archived, never delete
 users/{uid}/workouts/{id}    gym sessions (exercises → sets with kg, reps, warmup) or sport sessions
 users/{uid}/foods/{id}       your food library (per 100 g)
 users/{uid}/days/{date}      everything eaten that day, keyed by entry id
+users/{uid}/weighIns/{date}  one weigh-in per day
 ```
 
 ## One-time Firebase setup
@@ -40,7 +41,10 @@ users/{uid}/days/{date}      everything eaten that day, keyed by entry id
 2. **Login:** Security → Authentication → Get started → Sign-in method → enable **Email/Password** (not "Email link"). Then Users → Add user with your email and a password. No sign-up screen exists in the app on purpose.
 3. **Lock it to you:** copy your **User UID** from that Users list into `firestore.rules`, replacing `YOUR_UID`.
 4. **Web config:** Project Overview → Add app → Web (`</>`), no Firebase Hosting. Copy `.env.example` to `.env.local` and fill in the four values from `firebaseConfig`.
-5. **Publish the rules:** paste `firestore.rules` into Firestore → Rules → Publish. (Or with the CLI: `npx firebase-tools deploy --only firestore --project <your-project-id>`, which also creates the index.)
+5. **Publish the rules:** paste `firestore.rules` into Firestore → Rules → Publish.
+6. **Create the index:** Firestore → Indexes → Composite → Create index. Collection ID `workouts`; fields `exerciseIds` (Arrays / array-contains) and `date` (Descending); query scope Collection.
+
+(Or steps 5 and 6 with the CLI: `npx firebase-tools deploy --only firestore --project <your-project-id>`.)
 
 ## Hosting (Cloudflare Workers)
 

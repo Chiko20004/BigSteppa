@@ -1,6 +1,6 @@
 import { getDoc, writeBatch } from 'firebase/firestore'
 import { BUILT_IN_EXERCISES_VERSION, builtInsToSeed } from '../data/builtInExercises'
-import type { UserSettings } from '../model/types'
+import { defaultSettings, type UserSettings } from '../model/types'
 import { db } from './firebase'
 import { exerciseRef, settingsRef } from './refs'
 import { fireAndForget } from './sync'
@@ -23,13 +23,7 @@ export async function ensureUserSetup(uid: string): Promise<void> {
   }
   const settings: UserSettings = current
     ? { ...current, seededExercisesVersion: BUILT_IN_EXERCISES_VERSION, updatedAt: now }
-    : {
-        calorieGoal: null,
-        proteinGoalG: null,
-        trackedExerciseIds: [],
-        seededExercisesVersion: BUILT_IN_EXERCISES_VERSION,
-        updatedAt: now,
-      }
+    : { ...defaultSettings(now), seededExercisesVersion: BUILT_IN_EXERCISES_VERSION }
   batch.set(settingsRef(uid), settings)
   fireAndForget(batch.commit(), 'first-time setup')
 }

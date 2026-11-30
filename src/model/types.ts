@@ -15,15 +15,55 @@ export type Millis = number
 
 // ─── Settings ────────────────────────────────────────────────────────────────
 
-/** Stored at users/{uid}. */
+export type Sex = 'male' | 'female'
+export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
+export type GoalDirection = 'lose' | 'maintain' | 'gain'
+
+/** What the goal calculator needs, apart from weight (taken from the latest weigh-in). */
+export interface BodyProfile {
+  sex: Sex
+  birthYear: number
+  heightCm: number
+  activity: ActivityLevel
+  direction: GoalDirection
+}
+
+/** Stored at users/{uid}. Read it through normalizeSettings(): older documents may lack fields. */
 export interface UserSettings {
-  calorieGoal: number | null
-  proteinGoalG: number | null
-  /** Exercises shown on the progression dashboard, in display order. */
+  body: BodyProfile | null
+  /** Your own numbers. When set they win over the calculator. */
+  manualCalorieGoal: number | null
+  manualProteinGoalG: number | null
+  /** Lifts shown on Home, in display order. */
   trackedExerciseIds: string[]
   /** Version of the built-in exercise list already copied into this account. */
   seededExercisesVersion: number
   updatedAt: Millis
+}
+
+export function defaultSettings(now: Millis): UserSettings {
+  return {
+    body: null,
+    manualCalorieGoal: null,
+    manualProteinGoalG: null,
+    trackedExerciseIds: [],
+    seededExercisesVersion: 0,
+    updatedAt: now,
+  }
+}
+
+/** Fills in anything an older settings document is missing. */
+export function normalizeSettings(raw: Partial<UserSettings> | null | undefined): UserSettings {
+  return { ...defaultSettings(0), ...raw }
+}
+
+// ─── Body weight ─────────────────────────────────────────────────────────────
+
+/** Stored at users/{uid}/weighIns/{date}. One per day; a second weigh-in replaces the first. */
+export interface WeighIn {
+  date: LocalDate
+  kg: number
+  loggedAt: Millis
 }
 
 // ─── Exercises ───────────────────────────────────────────────────────────────

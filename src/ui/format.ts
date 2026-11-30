@@ -1,0 +1,20 @@
+const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 })
+const oneDecimal = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 })
+
+/** 1830 → "1,830" */
+export const formatInt = (n: number): string => whole.format(n)
+
+/** 82.5 → "82.5", 85 → "85" */
+export const formatKg = (n: number): string => oneDecimal.format(n)
+
+/** Signed change: "+2.5", "−1" (true minus sign). */
+export const formatDelta = (n: number): string =>
+  `${n > 0 ? '+' : n < 0 ? '−' : ''}${oneDecimal.format(Math.abs(n))}`
+
+const longDate = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+
+/** "2026-11-30" → "Monday 30 November" */
+export function formatLongDate(date: string): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
+  return longDate.format(new Date(y, m - 1, d))
+}

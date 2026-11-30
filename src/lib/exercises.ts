@@ -1,4 +1,5 @@
 import { doc, setDoc, updateDoc } from 'firebase/firestore'
+import { tidyExerciseName } from '../data/builtInExercises'
 import type { Equipment, Exercise, MuscleGroup } from '../model/types'
 import { exerciseRef, exercisesCol } from './refs'
 import { fireAndForget } from './sync'
@@ -11,7 +12,7 @@ export function addCustomExercise(
   const now = Date.now()
   const exercise: Exercise = {
     id: doc(exercisesCol(uid)).id,
-    name: input.name.trim().replace(/\s+/g, ' '),
+    name: tidyExerciseName(input.name),
     muscleGroup: input.muscleGroup,
     equipment: input.equipment,
     custom: true,

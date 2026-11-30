@@ -1,0 +1,190 @@
+import { Plus } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useAppData } from '../../app/AppData'
+import { useNow } from '../../hooks/useNow'
+import { parseNumber } from '../../logic/goalsForm'
+import {
+  draftsFromEntries,
+  entriesFromDrafts,
+  formatDuration,
+  minutesSince,
+  type EntryDraft,
+} from '../../logic/workoutEditor'
+import { deleteWorkout, finishGymWorkout, saveWorkout } from '../../lib/workouts'
+import type { GymWorkout } from '../../model/types'
+import { Field, NumberInput, PrimaryButton } from '../../ui/fields'
+import { Sheet } from '../../ui/Sheet'
+import { ExercisePickerSheet } from '../exercises/ExercisePickerSheet'
+import { ExerciseBlock } from './ExerciseBlock'
+
+let keyCounter = 0
+const newKey = () => `entry-${++keyCounter}`
+
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
+
+/** Typing saves on its own after a short pause, so nothing is lost if the app closes. */
+const SAVE_DELAY_MS = 700
+
+/**
+ * A gym session: live while in progress (no duration yet), or a past one
+ * being edited.
+ */
+export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; onClose: () => void }) {
+  const { uid, today } = useAppData()
+  const inProgress = workout.durationMin === null
+  const [drafts, setDrafts] = useState<EntryDraft[]>(() => draftsFromEntries(workout.entries, newKey))
+  const [date, setDate] = useState(workout.date)
+  const [duration, setDuration] = useState(workout.durationMin === null ? '' : String(workout.durationMin))
+  const [picking, setPicking] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const now = useNow(30_000)
+
+  const current = useMemo<GymWorkout>(() => {
+    const minutes = parseNumber(duration)
+    return {
+      ...workout,
+      date,
+      durationMin: inProgress
+        ? null
+        : typeof minutes === 'number' && Number.isInteger(minutes) && minutes >= 1 && minutes <= 600
+          ? minutes
+          : workout.durationMin,
+      entries: entriesFromDrafts(drafts),
+    }
+  }, [workout, inProgress, date, duration, drafts])
+
+  // Debounced autosave, flushed when the sheet closes. `done` stops a late save
+  // from undoing a finish or a delete.
+  const pending = useRef<GymWorkout | null>(null)
+  const done = useRef(false)
+  const firstRender = useRef(true)
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    pending.current = current
+    const timer = window.setTimeout(() => {
+      if (!done.current && pending.current) saveWorkout(uid, pending.current)
+      pending.current = null
+    }, SAVE_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [uid, current])
+  useEffect(
+    () => () => {
+      if (!done.current && pending.current) saveWorkout(uid, pending.current)
+    },
+    [uid],
+  )
+
+  const updateEntry = useCallback(
+    (next: EntryDraft) => setDrafts((ds) => ds.map((d) => (d.key === next.key ? next : d))),
+    [],
+  )
+
+  function finish() {
+    done.current = true
+    finishGymWorkout(uid, current)
+    onClose()
+  }
+
+  function remove() {
+    done.current = true
+    deleteWorkout(uid, workout.id, inProgress)
+    onClose()
+  }
+
+  const loggedSets = current.entries.reduce((n, e) => n + e.sets.filter((s) => s.reps > 0).length, 0)
+
+  return (
+    <>
+      <Sheet
+        title={inProgress ? 'Workout' : 'Edit workout'}
+        onClose={onClose}
+        footer={
+          inProgress ? (
+            <PrimaryButton onClick={finish}>
+              {loggedSets === 0 ? 'Finish workout' : `Finish workout, ${loggedSets} ${loggedSets === 1 ? 'set' : 'sets'}`}
+            </PrimaryButton>
+          ) : (
+            <PrimaryButton onClick={onClose}>Done</PrimaryButton>
+          )
+        }
+      >
+        {inProgress ? (
+          <p className="text-[15px] text-muted">
+            Started at {clock.format(workout.startedAt)}, {formatDuration(minutesSince(workout.startedAt, now))} so far.
+            Everything saves as you go.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <Field label="Date">
+              <input
+                type="date"
+                value={date}
+                max={today}
+                onChange={(e) => e.target.value && setDate(e.target.value)}
+                className="w-full rounded-lg bg-iron-2 px-4 py-3 text-[17px] [color-scheme:dark]"
+              />
+            </Field>
+            <Field label="Duration">
+              <NumberInput value={duration} onChange={setDuration} suffix="min" />
+            </Field>
+          </div>
+        )}
+
+        <div className="mt-5 flex flex-col gap-4">
+          {drafts.map((entry) => (
+            <ExerciseBlock
+              key={entry.key}
+              entry={entry}
+              workout={current}
+              onChange={updateEntry}
+              onRemove={() => setDrafts((ds) => ds.filter((d) => d.key !== entry.key))}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setPicking(true)}
+          className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-iron-3 font-semibold ${
+            drafts.length === 0 ? 'py-10 text-[18px]' : 'py-4'
+          }`}
+        >
+          <Plus size={20} aria-hidden="true" /> {drafts.length === 0 ? 'Add your first exercise' : 'Add exercise'}
+        </button>
+
+        <div className="mt-10 flex justify-center">
+          <button
+            type="button"
+            onClick={() => (confirmDelete ? remove() : setConfirmDelete(true))}
+            onBlur={() => setConfirmDelete(false)}
+            className={`rounded-full px-5 py-2.5 text-[15px] ${
+              confirmDelete ? 'bg-plate-red font-semibold' : 'text-muted underline underline-offset-4'
+            }`}
+          >
+            {confirmDelete
+              ? inProgress
+                ? 'Tap again to discard'
+                : 'Tap again to delete for good'
+              : inProgress
+                ? 'Discard workout'
+                : 'Delete workout'}
+          </button>
+        </div>
+      </Sheet>
+
+      {picking && (
+        <ExercisePickerSheet
+          exclude={drafts.map((d) => d.exerciseId)}
+          onClose={() => setPicking(false)}
+          onPick={(exercise) => {
+            setDrafts((ds) => [...ds, { key: newKey(), exerciseId: exercise.id, sets: [], pending: true }])
+            setPicking(false)
+          }}
+        />
+      )}
+    </>
+  )
+}

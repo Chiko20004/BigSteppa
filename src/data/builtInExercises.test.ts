@@ -6,6 +6,7 @@ import {
   builtInsToSeed,
   findDuplicateExercise,
   normalizeExerciseName,
+  tidyExerciseName,
 } from './builtInExercises'
 
 describe('built-in exercise list', () => {
@@ -46,5 +47,16 @@ describe('findDuplicateExercise', () => {
 
   it('finds nothing for a new name', () => {
     expect(findDuplicateExercise('Landmine Press', existing)).toBeUndefined()
+  })
+})
+
+describe('tidyExerciseName', () => {
+  it('title-cases names typed in lowercase', () => {
+    expect(tidyExerciseName('  landmine   press ')).toBe('Landmine Press')
+    expect(tidyExerciseName('single-arm row')).toBe('Single-Arm Row')
+  })
+
+  it('keeps casing you chose', () => {
+    expect(tidyExerciseName('JM Press')).toBe('JM Press')
   })
 })

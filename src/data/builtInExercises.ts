@@ -129,6 +129,15 @@ export function builtInsToSeed(seededVersion: number, now: number): Exercise[] {
   }))
 }
 
+/**
+ * Tidies a typed name: trims spaces, and title-cases it when typed all in
+ * lowercase ("landmine press" → "Landmine Press"). Otherwise keeps your casing.
+ */
+export function tidyExerciseName(name: string): string {
+  const clean = name.trim().replace(/\s+/g, ' ')
+  return clean === clean.toLowerCase() ? clean.replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase()) : clean
+}
+
 /** "  bench   PRESS " → "bench press", for duplicate checks. */
 export function normalizeExerciseName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toLowerCase()

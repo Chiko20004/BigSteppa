@@ -18,3 +18,11 @@ export function formatLongDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number]
   return longDate.format(new Date(y, m - 1, d))
 }
+
+const shortDate = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+
+/** "2026-11-23" → "Mon 23 Nov" */
+export function formatShortDate(date: string): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
+  return shortDate.format(new Date(y, m - 1, d))
+}

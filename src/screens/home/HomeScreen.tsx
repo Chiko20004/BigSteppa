@@ -1,6 +1,7 @@
 import { Target } from 'lucide-react'
 import { useState } from 'react'
 import { useAppData } from '../../app/AppData'
+import { useWorkoutLauncher } from '../../app/WorkoutLauncher'
 import type { Tab } from '../../app/tabs'
 import { dataOr, useLiveDoc, useLiveQuery } from '../../hooks/useLive'
 import { resolveGoals } from '../../logic/goals'
@@ -17,6 +18,7 @@ import { TrackedLiftsSheet } from './TrackedLiftsSheet'
 
 export function HomeScreen({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
   const { today } = useAppData()
+  const { active, startOrResume } = useWorkoutLauncher()
   const [sheet, setSheet] = useState<'goals' | 'lifts' | null>(null)
 
   return (
@@ -41,10 +43,10 @@ export function HomeScreen({ onNavigate }: { onNavigate: (tab: Tab) => void }) {
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
-          onClick={() => onNavigate('train')}
+          onClick={startOrResume}
           className="rounded-2xl bg-chalk py-3.5 text-[17px] font-semibold text-iron active:opacity-80"
         >
-          Start workout
+          {active ? 'Resume workout' : 'Start workout'}
         </button>
         <button
           type="button"

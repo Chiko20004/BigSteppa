@@ -1,7 +1,20 @@
-import { doc, getDocs, limit, orderBy, query, setDoc, where, type Query } from 'firebase/firestore'
+import {
+  deleteDoc,
+  doc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  setDoc,
+  where,
+  writeBatch,
+  type Query,
+} from 'firebase/firestore'
 import { exerciseIdsOf } from '../logic/progression'
+import { minutesSince, withoutEmpty } from '../logic/workoutEditor'
 import type { GymWorkout, LocalDate, Workout } from '../model/types'
-import { workoutRef, workoutsCol } from './refs'
+import { db } from './firebase'
+import { settingsRef, workoutRef, workoutsCol } from './refs'
 import { fireAndForget } from './sync'
 
 /** A fresh id generated on the phone, so a workout can be created offline. */
@@ -17,6 +30,62 @@ export function saveWorkout(uid: string, workout: Workout): void {
       ? { ...workout, exerciseIds: exerciseIdsOf(workout.entries), updatedAt }
       : { ...workout, updatedAt }
   fireAndForget(setDoc(workoutRef(uid, workout.id), toSave), 'save workout')
+}
+
+/** Creates an empty gym session for today and marks it as the one in progress. */
+export function startGymWorkout(uid: string, date: LocalDate): GymWorkout {
+  const now = Date.now()
+  const workout: GymWorkout = {
+    id: newWorkoutId(uid),
+    type: 'gym',
+    date,
+    startedAt: now,
+    durationMin: null,
+    notes: null,
+    updatedAt: now,
+    exerciseIds: [],
+    entries: [],
+  }
+  const batch = writeBatch(db)
+  batch.set(workoutRef(uid, workout.id), workout)
+  batch.set(settingsRef(uid), { activeWorkoutId: workout.id, updatedAt: now }, { merge: true })
+  fireAndForget(batch.commit(), 'start workout')
+  return workout
+}
+
+/**
+ * Ends the session in progress: empty rows are dropped and the duration is
+ * recorded. A session with nothing logged is deleted instead of kept.
+ */
+export function finishGymWorkout(uid: string, workout: GymWorkout): void {
+  const now = Date.now()
+  const entries = withoutEmpty(workout.entries)
+  const batch = writeBatch(db)
+  if (entries.length === 0) {
+    batch.delete(workoutRef(uid, workout.id))
+  } else {
+    batch.set(workoutRef(uid, workout.id), {
+      ...workout,
+      entries,
+      exerciseIds: exerciseIdsOf(entries),
+      durationMin: workout.durationMin ?? minutesSince(workout.startedAt, now),
+      updatedAt: now,
+    })
+  }
+  batch.set(settingsRef(uid), { activeWorkoutId: null, updatedAt: now }, { merge: true })
+  fireAndForget(batch.commit(), 'finish workout')
+}
+
+/** Permanently deletes a session; also clears it if it was the one in progress. */
+export function deleteWorkout(uid: string, workoutId: string, wasActive: boolean): void {
+  if (!wasActive) {
+    fireAndForget(deleteDoc(workoutRef(uid, workoutId)), 'delete workout')
+    return
+  }
+  const batch = writeBatch(db)
+  batch.delete(workoutRef(uid, workoutId))
+  batch.set(settingsRef(uid), { activeWorkoutId: null, updatedAt: Date.now() }, { merge: true })
+  fireAndForget(batch.commit(), 'discard workout')
 }
 
 /**

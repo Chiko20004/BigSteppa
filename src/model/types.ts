@@ -36,6 +36,8 @@ export interface UserSettings {
   manualProteinGoalG: number | null
   /** Lifts shown on Home, in display order. */
   trackedExerciseIds: string[]
+  /** The gym session in progress, resumed when you reopen the app. */
+  activeWorkoutId: string | null
   /** Version of the built-in exercise list already copied into this account. */
   seededExercisesVersion: number
   updatedAt: Millis
@@ -47,6 +49,7 @@ export function defaultSettings(now: Millis): UserSettings {
     manualCalorieGoal: null,
     manualProteinGoalG: null,
     trackedExerciseIds: [],
+    activeWorkoutId: null,
     seededExercisesVersion: 0,
     updatedAt: now,
   }
@@ -119,6 +122,7 @@ interface WorkoutBase {
   id: string
   date: LocalDate
   startedAt: Millis
+  /** Null while a gym session is still in progress. */
   durationMin: number | null
   notes: string | null
   updatedAt: Millis

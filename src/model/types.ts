@@ -38,6 +38,8 @@ export interface UserSettings {
   trackedExerciseIds: string[]
   /** The gym session in progress, resumed when you reopen the app. */
   activeWorkoutId: string | null
+  /** Rest timer length; the ± buttons on the timer change it. */
+  restSeconds: number
   /** Version of the built-in exercise list already copied into this account. */
   seededExercisesVersion: number
   updatedAt: Millis
@@ -50,6 +52,7 @@ export function defaultSettings(now: Millis): UserSettings {
     manualProteinGoalG: null,
     trackedExerciseIds: [],
     activeWorkoutId: null,
+    restSeconds: 120,
     seededExercisesVersion: 0,
     updatedAt: now,
   }

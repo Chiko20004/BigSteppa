@@ -5,6 +5,7 @@ import { WorkoutLauncherProvider } from './app/WorkoutLauncher'
 import { SignIn } from './auth/SignIn'
 import { useAuth } from './auth/useAuth'
 import { ComingNext } from './screens/ComingNext'
+import { FoodScreen } from './screens/food/FoodScreen'
 import { HomeScreen } from './screens/home/HomeScreen'
 import { TrainScreen } from './screens/train/TrainScreen'
 
@@ -34,9 +35,7 @@ function Shell() {
       <main className="mx-auto min-h-dvh max-w-lg pt-[env(safe-area-inset-top)] pb-[calc(76px+env(safe-area-inset-bottom))]">
         {tab === 'home' && <HomeScreen onNavigate={setTab} />}
         {tab === 'train' && <TrainScreen />}
-        {tab === 'food' && (
-          <ComingNext title="Food" text="Food logging is next on the build list: search, barcode scanning and photo estimates." />
-        )}
+        {tab === 'food' && <FoodScreen />}
         {tab === 'progress' && (
           <ComingNext title="Progress" text="Charts, two-date comparisons and your weight trend arrive once logging is in." />
         )}

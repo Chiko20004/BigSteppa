@@ -28,7 +28,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,woff2}'],
+        // The barcode decoder (.wasm) is cached too, so scanning foods you've
+        // saved works with no signal.
+        globPatterns: ['**/*.{js,css,html,png,woff2,wasm}'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',
       },
     }),

@@ -5,7 +5,12 @@ import { fireAndForget } from './sync'
 
 type EditableSettings = Pick<
   UserSettings,
-  'body' | 'manualCalorieGoal' | 'manualProteinGoalG' | 'trackedExerciseIds' | 'activeWorkoutId'
+  | 'body'
+  | 'manualCalorieGoal'
+  | 'manualProteinGoalG'
+  | 'trackedExerciseIds'
+  | 'activeWorkoutId'
+  | 'restSeconds'
 >
 
 /** Changes only the fields given; everything else in settings is kept. */

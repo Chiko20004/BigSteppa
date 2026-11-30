@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppData } from '../../app/AppData'
+import { useWorkoutLauncher } from '../../app/WorkoutLauncher'
 import { useNow } from '../../hooks/useNow'
 import { parseNumber } from '../../logic/goalsForm'
 import {
@@ -16,6 +17,7 @@ import { Field, NumberInput, PrimaryButton } from '../../ui/fields'
 import { Sheet } from '../../ui/Sheet'
 import { ExercisePickerSheet } from '../exercises/ExercisePickerSheet'
 import { ExerciseBlock } from './ExerciseBlock'
+import { RestBar } from './RestBar'
 
 let keyCounter = 0
 const newKey = () => `entry-${++keyCounter}`
@@ -31,6 +33,7 @@ const SAVE_DELAY_MS = 700
  */
 export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; onClose: () => void }) {
   const { uid, today } = useAppData()
+  const { startRest, stopRest } = useWorkoutLauncher()
   const inProgress = workout.durationMin === null
   const [drafts, setDrafts] = useState<EntryDraft[]>(() => draftsFromEntries(workout.entries, newKey))
   const [date, setDate] = useState(workout.date)
@@ -84,12 +87,14 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
 
   function finish() {
     done.current = true
+    stopRest()
     finishGymWorkout(uid, current)
     onClose()
   }
 
   function remove() {
     done.current = true
+    stopRest()
     deleteWorkout(uid, workout.id, inProgress)
     onClose()
   }
@@ -103,9 +108,14 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
         onClose={onClose}
         footer={
           inProgress ? (
-            <PrimaryButton onClick={finish}>
-              {loggedSets === 0 ? 'Finish workout' : `Finish workout, ${loggedSets} ${loggedSets === 1 ? 'set' : 'sets'}`}
-            </PrimaryButton>
+            <>
+              <RestBar />
+              <PrimaryButton onClick={finish}>
+                {loggedSets === 0
+                  ? 'Finish workout'
+                  : `Finish workout, ${loggedSets} ${loggedSets === 1 ? 'set' : 'sets'}`}
+              </PrimaryButton>
+            </>
           ) : (
             <PrimaryButton onClick={onClose}>Done</PrimaryButton>
           )
@@ -141,6 +151,7 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
               workout={current}
               onChange={updateEntry}
               onRemove={() => setDrafts((ds) => ds.filter((d) => d.key !== entry.key))}
+              onSetLogged={inProgress ? startRest : () => {}}
             />
           ))}
         </div>

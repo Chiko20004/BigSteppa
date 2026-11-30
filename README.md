@@ -14,10 +14,13 @@ src/
     nutrition.ts             Portion macros, daily totals, food timeline
     goals.ts, goalsForm.ts   Calorie/protein calculator, manual overrides, form validation
     home.ts                  Session names, week strip, lift change vs last time
+    workoutEditor.ts         Set rows, last-time hints, sport form
+    restTimer.ts             Rest countdown
+    food.ts                  Open Food Facts parsing, portions, food library search, food forms
   lib/                       Firebase layer (paths, reads, writes)
   hooks/                     Live Firestore data, today's date
   app/                       Shared app data, tabs, tab bar
-  screens/                   Home, goals, tracked lifts (Train, Food, Progress next)
+  screens/                   Home, goals, Train (workouts, sport), Food (search, scan, portions)
   ui/                        Plate rings, sheets, form fields, number formatting
   index.css                  The color scheme: edit the @theme block to re-skin the app
 firestore.rules              Only you can read or write your data
@@ -54,6 +57,13 @@ Every push to `main` rebuilds and redeploys it.
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 - Build variables (Settings → Build → Build variables and secrets): the four `VITE_FIREBASE_*` values from `.env.local`
+
+## Open Food Facts
+
+Called straight from the phone (no server). Their limits are 15 product lookups and
+10 searches per minute per device, so search only runs on demand, never as you type.
+Every food you log is saved to your library (`users/{uid}/foods`), so it's instant
+and offline next time. Barcode decoding runs on the phone (zxing-wasm, bundled).
 
 ## Scripts
 

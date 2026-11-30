@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useAppData } from '../../app/AppData'
 import { dataOr, useLiveQuery } from '../../hooks/useLive'
 import { workingSets } from '../../logic/progression'
+import { justLogged } from '../../logic/restTimer'
 import {
   fillFromHint,
   hintFor,
@@ -25,10 +26,12 @@ interface ExerciseBlockProps {
   workout: Pick<GymWorkout, 'id' | 'date' | 'startedAt'>
   onChange: (entry: EntryDraft) => void
   onRemove: () => void
+  /** Called when a row goes from empty to logged (starts the rest timer). */
+  onSetLogged: () => void
 }
 
 /** One exercise in a session: last time's sets, and a row per set this time. */
-export function ExerciseBlock({ entry, workout, onChange, onRemove }: ExerciseBlockProps) {
+export function ExerciseBlock({ entry, workout, onChange, onRemove, onSetLogged }: ExerciseBlockProps) {
   const { uid, exercisesById } = useAppData()
   const [confirmRemove, setConfirmRemove] = useState(false)
   const history = useLiveQuery(`history/${uid}/${entry.exerciseId}`, () =>
@@ -44,8 +47,11 @@ export function ExerciseBlock({ entry, workout, onChange, onRemove }: ExerciseBl
 
   const name = exercisesById.get(entry.exerciseId)?.name ?? 'Removed exercise'
   const lastWorking = workingSets(previous)
-  const setRow = (i: number, set: SetDraft) =>
+  const setRow = (i: number, set: SetDraft) => {
+    const before = entry.sets[i]
+    if (before && justLogged(before, set)) onSetLogged()
     onChange({ ...entry, sets: entry.sets.map((s, j) => (j === i ? set : s)) })
+  }
   const removeRow = (i: number) => onChange({ ...entry, sets: entry.sets.filter((_, j) => j !== i) })
 
   const labels = setLabels(entry.sets)

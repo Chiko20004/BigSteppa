@@ -1,4 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+import { primeBeep } from '../lib/beep'
+import { clampRest } from '../logic/restTimer'
+import { updateSettings } from '../lib/settings'
 import { useLiveDoc } from '../hooks/useLive'
 import { workoutRef } from '../lib/refs'
 import { startGymWorkout } from '../lib/workouts'
@@ -14,6 +17,17 @@ interface WorkoutLauncher {
   startOrResume: () => void
   logSport: () => void
   open: (workout: Workout) => void
+  /** The rest countdown, kept here so it survives closing the workout screen. */
+  rest: Rest | null
+  startRest: () => void
+  /** ± seconds on the running rest; also becomes your default rest length. */
+  adjustRest: (deltaSeconds: number) => void
+  stopRest: () => void
+}
+
+export interface Rest {
+  endsAt: number
+  totalSeconds: number
 }
 
 const LauncherContext = createContext<WorkoutLauncher | null>(null)
@@ -37,6 +51,9 @@ export function WorkoutLauncherProvider({ children }: { children: ReactNode }) {
       ? activeDoc.data
       : null
   const [open, setOpen] = useState<Open>(null)
+  const [rest, setRest] = useState<Rest | null>(null)
+  // Stable, so the rest bar's auto-hide timer isn't reset by unrelated re-renders.
+  const stopRest = useCallback(() => setRest(null), [])
 
   const launcher: WorkoutLauncher = {
     active,
@@ -47,6 +64,18 @@ export function WorkoutLauncherProvider({ children }: { children: ReactNode }) {
     },
     logSport: () => setOpen({ kind: 'sport' }),
     open: (w) => setOpen(w.type === 'gym' ? { kind: 'gym', workout: w } : { kind: 'sport', workout: w }),
+    rest,
+    startRest: () => {
+      primeBeep()
+      setRest({ endsAt: Date.now() + settings.restSeconds * 1000, totalSeconds: settings.restSeconds })
+    },
+    adjustRest: (delta) => {
+      if (!rest) return
+      const total = clampRest(rest.totalSeconds + delta)
+      setRest({ endsAt: rest.endsAt + (total - rest.totalSeconds) * 1000, totalSeconds: total })
+      updateSettings(uid, { restSeconds: total })
+    },
+    stopRest,
   }
 
   const close = () => setOpen(null)

@@ -17,6 +17,7 @@ export function addCustomExercise(
     equipment: input.equipment,
     custom: true,
     archived: false,
+    restSeconds: null,
     createdAt: now,
     updatedAt: now,
   }
@@ -29,5 +30,13 @@ export function setExerciseArchived(uid: string, exerciseId: string, archived: b
   fireAndForget(
     updateDoc(exerciseRef(uid, exerciseId), { archived, updatedAt: Date.now() }),
     'archive exercise',
+  )
+}
+
+/** The rest timer length for one exercise, remembered for next time. */
+export function setExerciseRest(uid: string, exerciseId: string, restSeconds: number | null): void {
+  fireAndForget(
+    updateDoc(exerciseRef(uid, exerciseId), { restSeconds, updatedAt: Date.now() }),
+    'set rest time',
   )
 }

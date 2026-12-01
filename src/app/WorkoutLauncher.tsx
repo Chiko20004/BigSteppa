@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
 import { primeBeep } from '../lib/beep'
 import { clampRest } from '../logic/restTimer'
-import { updateSettings } from '../lib/settings'
 import { useLiveDoc } from '../hooks/useLive'
 import { workoutRef } from '../lib/refs'
 import { startGymWorkout } from '../lib/workouts'
@@ -20,8 +19,9 @@ interface WorkoutLauncher {
   open: (workout: Workout) => void
   /** The rest countdown, kept here so it survives closing the workout screen. */
   rest: Rest | null
-  startRest: () => void
-  /** ± seconds on the running rest; also becomes your default rest length. */
+  /** Starts a rest of this length; 0 means the exercise has its timer off. */
+  startRest: (seconds: number) => void
+  /** ± seconds on the running rest only (each exercise keeps its own length). */
   adjustRest: (deltaSeconds: number) => void
   stopRest: () => void
   /** Shows the post-workout summary once the workout screen closes. */
@@ -69,15 +69,15 @@ export function WorkoutLauncherProvider({ children }: { children: ReactNode }) {
     logSport: () => setOpen({ kind: 'sport' }),
     open: (w) => setOpen(w.type === 'gym' ? { kind: 'gym', workout: w } : { kind: 'sport', workout: w }),
     rest,
-    startRest: () => {
+    startRest: (seconds) => {
+      if (seconds <= 0) return setRest(null)
       primeBeep()
-      setRest({ endsAt: Date.now() + settings.restSeconds * 1000, totalSeconds: settings.restSeconds })
+      setRest({ endsAt: Date.now() + seconds * 1000, totalSeconds: seconds })
     },
     adjustRest: (delta) => {
       if (!rest) return
       const total = clampRest(rest.totalSeconds + delta)
       setRest({ endsAt: rest.endsAt + (total - rest.totalSeconds) * 1000, totalSeconds: total })
-      updateSettings(uid, { restSeconds: total })
     },
     stopRest,
     showSummary: setSummary,

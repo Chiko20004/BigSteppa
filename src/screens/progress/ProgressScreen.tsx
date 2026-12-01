@@ -10,6 +10,8 @@ import { recentWorkoutsQuery } from '../../lib/workouts'
 import type { LocalDate, WeighIn } from '../../model/types'
 import { formatDelta, formatKg, formatShortDate } from '../../ui/format'
 import { LineChart } from '../../ui/LineChart'
+import { MuscleThumb } from '../../ui/MuscleMap'
+import { musclesFor } from '../../data/exerciseMuscles'
 import { ExerciseProgressSheet } from './ExerciseProgressSheet'
 import { WeighInSheet } from './WeighInSheet'
 
@@ -137,28 +139,32 @@ function ExercisesSection({ onOpen }: { onOpen: (exerciseId: string) => void }) 
         <p className="text-muted">Finish a workout and every exercise you did shows up here, with charts and records.</p>
       ) : (
         <ul className="overflow-hidden rounded-xl bg-iron-2">
-          {ordered.map((u, i) => (
-            <li key={u.exerciseId} className={i > 0 ? 'border-t border-iron-3' : ''}>
-              <button
-                type="button"
-                onClick={() => onOpen(u.exerciseId)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">
-                    {exercisesById.get(u.exerciseId)?.name ?? 'Removed exercise'}
-                    {tracked.includes(u.exerciseId) && (
-                      <span className="ml-2 text-[13px] font-normal text-muted">tracked</span>
-                    )}
+          {ordered.map((u, i) => {
+            const exercise = exercisesById.get(u.exerciseId)
+            return (
+              <li key={u.exerciseId} className={i > 0 ? 'border-t border-iron-3' : ''}>
+                <button
+                  type="button"
+                  onClick={() => onOpen(u.exerciseId)}
+                  className="flex w-full items-center gap-3 px-3 py-2.5 text-left"
+                >
+                  {exercise && <MuscleThumb targets={musclesFor(exercise)} />}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">
+                      {exercise?.name ?? 'Removed exercise'}
+                      {tracked.includes(u.exerciseId) && (
+                        <span className="ml-2 text-[13px] font-normal text-muted">tracked</span>
+                      )}
+                    </span>
+                    <span className="block text-[14px] text-muted">
+                      {u.sessions} {u.sessions === 1 ? 'session' : 'sessions'}, last {when(u.lastDate)}
+                    </span>
                   </span>
-                  <span className="block text-[14px] text-muted">
-                    {u.sessions} {u.sessions === 1 ? 'session' : 'sessions'}, last {when(u.lastDate)}
-                  </span>
-                </span>
-                <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
+                  <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
+                </button>
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>

@@ -169,6 +169,7 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
               workout={current}
               onChange={updateEntry}
               onRemove={() => setDrafts((ds) => ds.filter((d) => d.key !== entry.key))}
+              live={inProgress}
               onSetLogged={inProgress ? startRest : () => {}}
               onPRs={reportPRs}
             />

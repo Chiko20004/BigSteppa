@@ -8,11 +8,13 @@ import {
   type QueryDocumentSnapshot,
 } from 'firebase/firestore'
 import {
+  normalizeExercise,
   normalizeSettings,
   type DayLog,
   type Exercise,
   type Food,
   type LocalDate,
+  type StepsDay,
   type UserSettings,
   type WeighIn,
   type Workout,
@@ -29,6 +31,7 @@ import { db } from './firebase'
  *   users/{uid}/foods/{id}       Food
  *   users/{uid}/days/{date}      DayLog
  *   users/{uid}/weighIns/{date}  WeighIn
+ *   users/{uid}/steps/{date}     StepsDay (written by the Apple Shortcut)
  */
 
 function typed<T>(): FirestoreDataConverter<T, DocumentData> {
@@ -43,11 +46,15 @@ const settingsConverter: FirestoreDataConverter<UserSettings, DocumentData> = {
   fromFirestore: (snap: QueryDocumentSnapshot) =>
     normalizeSettings(snap.data() as Partial<UserSettings>),
 }
-const exerciseConverter = typed<Exercise>()
+const exerciseConverter: FirestoreDataConverter<Exercise, DocumentData> = {
+  toFirestore: (value) => value as DocumentData,
+  fromFirestore: (snap: QueryDocumentSnapshot) => normalizeExercise(snap.data() as Exercise),
+}
 const workoutConverter = typed<Workout>()
 const foodConverter = typed<Food>()
 const dayConverter = typed<DayLog>()
 const weighInConverter = typed<WeighIn>()
+const stepsConverter = typed<StepsDay>()
 
 export const settingsRef = (uid: string): DocumentReference<UserSettings> =>
   doc(db, 'users', uid).withConverter(settingsConverter)
@@ -77,3 +84,6 @@ export const weighInsCol = (uid: string): CollectionReference<WeighIn> =>
 
 export const weighInRef = (uid: string, date: LocalDate): DocumentReference<WeighIn> =>
   doc(weighInsCol(uid), date)
+
+export const stepsRef = (uid: string, date: LocalDate): DocumentReference<StepsDay> =>
+  doc(db, 'users', uid, 'steps', date).withConverter(stepsConverter)

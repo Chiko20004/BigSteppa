@@ -1,7 +1,9 @@
 import { Search } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { MUSCLE_NAME, musclesFor } from '../../data/exerciseMuscles'
 import { muscleLabel } from '../../logic/home'
 import type { Exercise } from '../../model/types'
+import { MuscleThumb } from '../../ui/MuscleMap'
 import type { ExerciseGroup } from './useExerciseGroups'
 
 export function ExerciseSearchField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -39,22 +41,31 @@ export function ExerciseList({
         <section key={group} className="mt-3">
           <h3 className="mb-1.5 text-[15px] text-muted">{muscleLabel(group)}</h3>
           <ul className="overflow-hidden rounded-lg bg-iron-2">
-            {items.map((e, i) => (
-              <li key={e.id} className={i > 0 ? 'border-t border-iron-3' : ''}>
-                <button
-                  type="button"
-                  disabled={disabled?.(e)}
-                  onClick={() => onPick(e)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left disabled:opacity-40"
-                >
-                  <span>
-                    {e.name}
-                    {e.custom && <span className="ml-2 text-[13px] text-muted">yours</span>}
-                  </span>
-                  {trailing?.(e)}
-                </button>
-              </li>
-            ))}
+            {items.map((e, i) => {
+              const targets = musclesFor(e)
+              return (
+                <li key={e.id} className={i > 0 ? 'border-t border-iron-3' : ''}>
+                  <button
+                    type="button"
+                    disabled={disabled?.(e)}
+                    onClick={() => onPick(e)}
+                    className="flex w-full items-center gap-3 px-3 py-2.5 text-left disabled:opacity-40"
+                  >
+                    <MuscleThumb targets={targets} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block">
+                        {e.name}
+                        {e.custom && <span className="ml-2 text-[13px] text-muted">yours</span>}
+                      </span>
+                      <span className="block truncate text-[13px] text-muted first-letter:uppercase">
+                        {targets.primary.map((m) => MUSCLE_NAME[m]).join(', ')}
+                      </span>
+                    </span>
+                    {trailing?.(e)}
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         </section>
       ))}

@@ -104,8 +104,15 @@ export interface Exercise {
   custom: boolean
   /** Hidden from pickers but kept so old workouts still show its name. Never hard-deleted. */
   archived: boolean
+  /** Rest after each set. Null follows your default rest; 0 turns the timer off. */
+  restSeconds: number | null
   createdAt: Millis
   updatedAt: Millis
+}
+
+/** Fills in fields older exercise documents don't have. */
+export function normalizeExercise(raw: Omit<Exercise, 'restSeconds'> & Partial<Pick<Exercise, 'restSeconds'>>): Exercise {
+  return { ...raw, restSeconds: raw.restSeconds ?? null }
 }
 
 // ─── Workouts ────────────────────────────────────────────────────────────────
@@ -200,4 +207,16 @@ export interface DayLog {
   date: LocalDate
   entries: Record<string, FoodLogEntry>
   updatedAt: Millis
+}
+
+// ─── Steps ───────────────────────────────────────────────────────────────────
+
+/**
+ * Stored at users/{uid}/steps/{date}. Written by the Apple Shortcut (not the
+ * app), which sends text; read it with parseSteps() and parseSyncTime().
+ */
+export interface StepsDay {
+  date: LocalDate
+  steps: unknown
+  time?: unknown
 }

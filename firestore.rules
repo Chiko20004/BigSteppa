@@ -11,11 +11,31 @@ service cloud.firestore {
         && uid == 'P0Tzsj8wCjgUWBvvloQkagPmEvG2';
     }
 
+    // The Apple Shortcut signs in as steps@bigsteppa.app to send your step
+    // count. That account can write one thing: a day's steps. It can't read
+    // or change anything else.
+    function isStepSync(uid, date) {
+      return request.auth != null
+        && request.auth.token.email == 'steps@bigsteppa.app'
+        && uid == 'P0Tzsj8wCjgUWBvvloQkagPmEvG2'
+        && date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['date', 'steps', 'time'])
+        && request.resource.data.date == date
+        && request.resource.data.steps is string
+        && request.resource.data.steps.size() <= 16
+        && (!('time' in request.resource.data)
+            || (request.resource.data.time is string && request.resource.data.time.size() <= 8));
+    }
+
     match /users/{uid} {
       allow read, write: if isOwner(uid);
 
       match /{document=**} {
         allow read, write: if isOwner(uid);
+      }
+
+      match /steps/{date} {
+        allow create, update: if isStepSync(uid, date);
       }
     }
   }

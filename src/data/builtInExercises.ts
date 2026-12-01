@@ -124,6 +124,7 @@ export function builtInsToSeed(seededVersion: number, now: number): Exercise[] {
     equipment: b.equipment,
     custom: false,
     archived: false,
+    restSeconds: null,
     createdAt: now,
     updatedAt: now,
   }))

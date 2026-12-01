@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampRest, formatClock, justLogged, secondsLeft } from './restTimer'
+import { clampRest, formatClock, formatRest, justLogged, restFor, secondsLeft } from './restTimer'
 import { EMPTY_SET } from './workoutEditor'
 
 describe('rest timer', () => {
@@ -27,5 +27,19 @@ describe('rest timer', () => {
     expect(justLogged({ ...done, reps: '1' }, done)).toBe(false)
     expect(justLogged(done, { ...done, kg: '82.5' })).toBe(false)
     expect(justLogged({ ...done, reps: '' }, { ...done, reps: '' })).toBe(false)
+  })
+})
+
+describe('rest per exercise', () => {
+  it('uses the exercise\'s own rest, else the default', () => {
+    expect(restFor({ restSeconds: 180 }, 120)).toBe(180)
+    expect(restFor({ restSeconds: 0 }, 120)).toBe(0)
+    expect(restFor({ restSeconds: null }, 120)).toBe(120)
+    expect(restFor(undefined, 120)).toBe(120)
+  })
+
+  it('shows 0 as off', () => {
+    expect(formatRest(0)).toBe('Off')
+    expect(formatRest(90)).toBe('1:30')
   })
 })

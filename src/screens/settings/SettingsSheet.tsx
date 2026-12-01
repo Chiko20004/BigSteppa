@@ -9,6 +9,7 @@ import { auth } from '../../lib/firebase'
 import { updateSettings } from '../../lib/settings'
 import { Sheet } from '../../ui/Sheet'
 import { GoalsSheet } from '../goals/GoalsSheet'
+import { StepSyncSheet } from './StepSyncSheet'
 
 type Export =
   | { state: 'idle' }
@@ -20,6 +21,7 @@ type Export =
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { uid, today, settings } = useAppData()
   const [goals, setGoals] = useState(false)
+  const [stepSync, setStepSync] = useState(false)
   const [exportState, setExport] = useState<Export>({ state: 'idle' })
   const [confirmSignOut, setConfirmSignOut] = useState(false)
 
@@ -43,6 +45,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   }
 
   if (goals) return <GoalsSheet onClose={() => setGoals(false)} />
+  if (stepSync) return <StepSyncSheet onClose={() => setStepSync(false)} />
 
   return (
     <Sheet title="Settings" onClose={onClose}>
@@ -63,13 +66,24 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
             onPlus={settings.weeklyTarget < 7 ? () => updateSettings(uid, { weeklyTarget: settings.weeklyTarget + 1 }) : undefined}
           />
           <Stepper
-            label="Rest timer"
-            hint="Starts when you log a set."
+            label="Default rest"
+            hint="For exercises without their own rest time."
             value={formatClock(settings.restSeconds)}
             onMinus={() => updateSettings(uid, { restSeconds: clampRest(settings.restSeconds - REST_STEP_SECONDS) })}
             onPlus={() => updateSettings(uid, { restSeconds: clampRest(settings.restSeconds + REST_STEP_SECONDS) })}
             divider
           />
+          <button
+            type="button"
+            onClick={() => setStepSync(true)}
+            className="flex w-full items-center justify-between border-t border-iron-3 px-4 py-3.5 text-left"
+          >
+            <span>
+              <span className="block">Step sync</span>
+              <span className="block text-[14px] text-muted">Steps from the Health app, via a shortcut.</span>
+            </span>
+            <ChevronRight size={18} className="text-muted" aria-hidden="true" />
+          </button>
         </Group>
 
         <Group title="Your data">

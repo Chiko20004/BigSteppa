@@ -8,6 +8,8 @@ Personal gym, sport and calorie tracker. iPhone PWA, local-first with Firebase s
 src/
   model/types.ts             The data model. Everything stored in Firestore is typed here.
   data/builtInExercises.ts   Base exercise list, copied into your account on first login.
+  data/exerciseMuscles.ts    Which muscles each exercise works (main and helpers)
+  data/bodyMap.ts            Body figure outlines (generated; MIT, react-native-body-highlighter)
   logic/                     Pure logic, fully tested, no Firebase:
     dates.ts                 Local calendar days (DST-safe)
     progression.ts           Best set, estimated 1RM, volume, two-date comparison
@@ -20,6 +22,8 @@ src/
     progress.ts              Chart metrics, PRs, exercises used, bodyweight 7-day average
     prs.ts, streaks.ts       Live records while you lift, weekly training and protein streaks
     backup.ts                The backup file format
+    muscles.ts               Muscle figures: highlights, best side, thumbnail close-ups
+    steps.ts                 Reading step counts sent by the Apple Shortcut
   lib/                       Firebase layer (paths, reads, writes)
   hooks/                     Live Firestore data, today's date
   app/                       Shared app data, tabs, tab bar
@@ -39,6 +43,7 @@ users/{uid}/workouts/{id}    gym sessions (exercises → sets with kg, reps, war
 users/{uid}/foods/{id}       your food library (per 100 g)
 users/{uid}/days/{date}      everything eaten that day, keyed by entry id
 users/{uid}/weighIns/{date}  one weigh-in per day
+users/{uid}/steps/{date}     today's steps, written by the Apple Shortcut (step-sync account)
 ```
 
 ## One-time Firebase setup
@@ -67,6 +72,13 @@ Called straight from the phone (no server). Their limits are 15 product lookups 
 10 searches per minute per device, so search only runs on demand, never as you type.
 Every food you log is saved to your library (`users/{uid}/foods`), so it's instant
 and offline next time. Barcode decoding runs on the phone (zxing-wasm, bundled).
+
+## Steps
+
+Web apps can't read the Health app, so an Apple Shortcut reads today's steps and
+writes them to `users/{uid}/steps/{date}` through the Firestore REST API. It signs
+in as `steps@bigsteppa.app`, which `firestore.rules` only allows to write step
+documents. The full setup guide is in the app: Settings → Step sync.
 
 ## Scripts
 

@@ -7,6 +7,7 @@ import { daysBetween } from '../../logic/dates'
 import { relativeDay, sessionLabel } from '../../logic/home'
 import { formatDuration, minutesSince } from '../../logic/workoutEditor'
 import { recentWorkoutsQuery } from '../../lib/workouts'
+import { StepsCard } from './StepsCard'
 import type { LocalDate, Workout } from '../../model/types'
 import { formatShortDate } from '../../ui/format'
 
@@ -43,6 +44,8 @@ export function TrainScreen() {
   return (
     <div className="flex flex-col gap-7 px-5 pt-3 pb-6">
       <h1 className="text-[28px] leading-none font-black tracking-tight [font-stretch:62%]">Train</h1>
+
+      <StepsCard />
 
       {active ? (
         <button

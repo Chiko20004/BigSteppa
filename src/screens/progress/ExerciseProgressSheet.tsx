@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAppData } from '../../app/AppData'
+import { musclesFor } from '../../data/exerciseMuscles'
 import { dataOr, useLiveQuery } from '../../hooks/useLive'
 import {
   defaultMetric,
@@ -16,6 +17,7 @@ import type { GymWorkout, WorkSet } from '../../model/types'
 import { Segmented } from '../../ui/fields'
 import { formatDelta, formatInt, formatKg, formatShortDate } from '../../ui/format'
 import { LineChart } from '../../ui/LineChart'
+import { MuscleFigure } from '../../ui/MuscleMap'
 import { Sheet } from '../../ui/Sheet'
 
 /** Enough history for years of training on one exercise. */
@@ -25,7 +27,8 @@ const setText = (s: WorkSet): string => (s.kg > 0 ? `${formatKg(s.kg)} × ${s.re
 
 export function ExerciseProgressSheet({ exerciseId, onClose }: { exerciseId: string; onClose: () => void }) {
   const { uid, exercisesById } = useAppData()
-  const name = exercisesById.get(exerciseId)?.name ?? 'Removed exercise'
+  const exercise = exercisesById.get(exerciseId)
+  const name = exercise?.name ?? 'Removed exercise'
   const history = useLiveQuery(`progressHistory/${uid}/${exerciseId}`, () =>
     exerciseHistoryQuery(uid, exerciseId, HISTORY_LIMIT),
   )
@@ -36,6 +39,11 @@ export function ExerciseProgressSheet({ exerciseId, onClose }: { exerciseId: str
 
   return (
     <Sheet title={name} onClose={onClose}>
+      {exercise && (
+        <div className="mb-8 pt-1">
+          <MuscleFigure targets={musclesFor(exercise)} height={190} />
+        </div>
+      )}
       {history.status === 'loading' ? null : history.status === 'error' ? (
         <p className="pt-2 text-muted">History isn’t available yet. Check that the database index from setup exists.</p>
       ) : sessions.length === 0 ? (

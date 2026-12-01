@@ -1,3 +1,4 @@
+import type { Exercise } from '../model/types'
 import type { SetDraft } from './workoutEditor'
 import { isLogged } from './workoutEditor'
 
@@ -24,3 +25,13 @@ export function formatClock(seconds: number): string {
 export function justLogged(before: SetDraft, after: SetDraft): boolean {
   return !isLogged(before) && isLogged(after)
 }
+
+/** Choices on an exercise's rest button. 0 means no timer. */
+export const REST_PRESETS = [0, 45, 60, 90, 120, 150, 180, 240, 300] as const
+
+/** An exercise's own rest, or your default when it has none. */
+export const restFor = (exercise: Pick<Exercise, 'restSeconds'> | undefined, defaultSeconds: number): number =>
+  exercise?.restSeconds ?? defaultSeconds
+
+/** 0 → "Off", 90 → "1:30" */
+export const formatRest = (seconds: number): string => (seconds <= 0 ? 'Off' : formatClock(seconds))

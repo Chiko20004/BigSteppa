@@ -2,14 +2,7 @@ import { Check, Copy } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import rules from '../../../firestore.rules?raw'
 import { useAppData } from '../../app/AppData'
-import {
-  SHORTCUT_NAME,
-  signInUrl,
-  STEP_SYNC_EMAIL,
-  STEPS_BODY_TEMPLATE,
-  stepsUrlPrefix,
-  shortcutRunUrl,
-} from '../../logic/steps'
+import { SHORTCUT_NAME, shortcutRunUrl, STEP_SYNC_EMAIL, stepSyncLink } from '../../logic/steps'
 import { app } from '../../lib/firebase'
 import { Sheet } from '../../ui/Sheet'
 
@@ -60,78 +53,83 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 const code = 'rounded bg-iron px-1.5 py-0.5 font-mono text-[13px]'
 
 /**
- * How to connect the iPhone Health app's step count. One-time setup on the
- * phone; every value to type is here with a copy button.
+ * How to connect the iPhone Health app's step count. The shortcut only reads
+ * the steps and opens one link; BigSteppa's server does the rest.
  */
 export function StepSyncSheet({ onClose }: { onClose: () => void }) {
   const { uid } = useAppData()
-  const apiKey = app.options.apiKey ?? ''
-  const projectId = app.options.projectId ?? ''
+  const [password, setPassword] = useState('')
+  const link =
+    password === ''
+      ? null
+      : stepSyncLink(window.location.origin, {
+          project: app.options.projectId ?? '',
+          uid,
+          apiKey: app.options.apiKey ?? '',
+          password,
+        })
 
   return (
     <Sheet title="Step sync" onClose={onClose}>
       <p className="pt-1 text-[15px] text-muted">
         Your iPhone already counts steps in the Health app. Web apps can’t read Health, so a shortcut reads your steps
-        and sends them here. Set it up once, in about 5 minutes.
+        and sends them here. It’s 3 actions.
       </p>
 
       <ol className="mt-5 flex flex-col gap-3">
         <Step n={1} title="Create the step-sync account">
-          In the Firebase console: Authentication → Users → Add user. Use this email and pick any password. This account
-          can only send step counts, never read your data.
+          Skip this if you’ve done it. In the Firebase console: Authentication → Users → Add user, with this email and
+          any password. This account can only send step counts, never read your data.
           <CopyField label="Email" value={STEP_SYNC_EMAIL} />
         </Step>
 
-        <Step n={2} title="Publish the updated rules">
-          Firestore Database → Rules: replace everything with this, then Publish.
+        <Step n={2} title="Publish the rules">
+          Firestore Database → Rules: replace everything with this, then Publish. Do it again even if you did it before:
+          they changed.
           <CopyField label="Rules" value={rules} multiline />
         </Step>
 
-        <Step n={3} title="Build the shortcut">
-          In the Shortcuts app, make a new shortcut called <span className={code}>{SHORTCUT_NAME}</span> (exactly) with
-          these actions in order:
+        <Step n={3} title="Get your link">
+          Type the step-sync account’s password. It goes into the link only and isn’t saved anywhere in BigSteppa.
+          <input
+            type="text"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Step-sync password"
+            aria-label="Step-sync password"
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            className="mt-2 w-full rounded-lg bg-iron px-4 py-3 text-[17px] outline-none placeholder:text-muted/60"
+          />
+          {link && <CopyField label="Your link" value={link} />}
+        </Step>
+
+        <Step n={4} title="Build the shortcut">
+          In the Shortcuts app, make a shortcut called <span className={code}>{SHORTCUT_NAME}</span> (exactly) with
+          these 3 actions:
           <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-[15px]">
             <li>
-              <b>Find Health Samples</b>: type Steps, filter Start Date is Today, Group by Day.
+              <b>Find Health Samples</b>: Steps, Start Date is Today, Group by Day.
             </li>
             <li>
               <b>Calculate Statistics</b>: Sum of the Health Samples.
             </li>
             <li>
-              <b>Round Number</b> to Ones.
-            </li>
-            <li>
-              <b>If</b> Rounded Number is greater than 0. Put every action below inside the If, so a run that can’t read
-              Health never overwrites your count with 0.
-            </li>
-            <li>
-              <b>Get Contents of URL</b>, method POST, Request Body JSON with: <span className={code}>email</span> (the
-              email above), <span className={code}>password</span> (yours from step 1),{' '}
-              <span className={code}>returnSecureToken</span> (Boolean, true).
-              <CopyField label="URL" value={signInUrl(apiKey)} />
-            </li>
-            <li>
-              <b>Get Dictionary Value</b>: key <span className={code}>idToken</span> from Contents of URL.
-            </li>
-            <li>
-              <b>Text</b>: paste this, then replace <span className={code}>[Steps]</span> with Rounded Number, and{' '}
-              <span className={code}>[Date]</span> and <span className={code}>[Time]</span> with Current Date (tap it,
-              Date Format Custom: <span className={code}>yyyy-MM-dd</span> and <span className={code}>HH:mm</span>).
-              <CopyField label="Text" value={STEPS_BODY_TEMPLATE} />
-            </li>
-            <li>
-              <b>Get Contents of URL</b>: paste the URL below and add Current Date (format{' '}
-              <span className={code}>yyyy-MM-dd</span>) at the end. Method PATCH. Headers:{' '}
-              <span className={code}>Authorization</span> = <span className={code}>Bearer </span> followed by Dictionary
-              Value, and <span className={code}>Content-Type</span> = <span className={code}>application/json</span>.
-              Request Body: File, the Text.
-              <CopyField label="URL" value={stepsUrlPrefix(projectId, uid)} />
+              <b>Get Contents of URL</b>: paste your link, then tap right after <span className={code}>steps=</span>{' '}
+              at the very end and insert <span className={code}>Sum</span> from the bar above the keyboard. Leave the
+              method on GET.
             </li>
           </ol>
+          <p className="mt-2 text-[14px] text-muted">
+            Already started the long version? Keep the first two actions and delete everything after them.
+          </p>
         </Step>
 
-        <Step n={4} title="Run it once">
-          Allow access to Health when asked. Then open the Train tab: your steps should be there.
+        <Step n={5} title="Run it once">
+          Tap play in the shortcut and allow Health. The result at the bottom should say “Saved … steps”. If it says
+          something else, it tells you what to fix.
           <a
             href={shortcutRunUrl()}
             className="mt-3 inline-block rounded-full bg-chalk px-5 py-2.5 text-[15px] font-semibold text-iron"
@@ -140,17 +138,12 @@ export function StepSyncSheet({ onClose }: { onClose: () => void }) {
           </a>
         </Step>
 
-        <Step n={5} title="Make it automatic">
+        <Step n={6} title="Make it automatic">
           Shortcuts → Automation → New → Time of Day, for example 13:00. Choose Run Immediately, then Run Shortcut →{' '}
-          {SHORTCUT_NAME}. Repeat for 18:00 and 22:00. If the phone is locked at that moment, iPhone may block Health
-          and that run does nothing; Sync now on the Train tab always works.
+          {SHORTCUT_NAME}. Repeat for 18:00 and 22:00. A sync never lowers a count already saved, and if the phone is
+          locked at that moment iPhone may block Health; Sync now on the Train tab always works.
         </Step>
       </ol>
-
-      <p className="mt-5 text-[14px] text-muted">
-        If you also wear an Apple Watch, compare the number with the Health app once. If it’s higher, check that Group by
-        Day is set in the first action.
-      </p>
     </Sheet>
   )
 }

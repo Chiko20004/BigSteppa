@@ -23,13 +23,14 @@ src/
     prs.ts, streaks.ts       Live records while you lift, weekly training and protein streaks
     backup.ts                The backup file format
     muscles.ts               Muscle figures: highlights, best side, thumbnail close-ups
-    steps.ts                 Reading step counts sent by the Apple Shortcut
+    steps.ts                 Step counts and the step-sync link
   lib/                       Firebase layer (paths, reads, writes)
   hooks/                     Live Firestore data, today's date
   app/                       Shared app data, tabs, tab bar
   screens/                   Home, goals, Train, Food, Progress, Settings (backup, targets, sign out)
   ui/                        Plate rings, sheets, form fields, number formatting
   index.css                  The color scheme: edit the @theme block to re-skin the app
+worker/                      The server: serves the app, plus /api/steps for the Shortcut
 firestore.rules              Only you can read or write your data
 firestore.indexes.json       Index for "every session with exercise X"
 ```
@@ -43,7 +44,7 @@ users/{uid}/workouts/{id}    gym sessions (exercises → sets with kg, reps, war
 users/{uid}/foods/{id}       your food library (per 100 g)
 users/{uid}/days/{date}      everything eaten that day, keyed by entry id
 users/{uid}/weighIns/{date}  one weigh-in per day
-users/{uid}/steps/{date}     today's steps, written by the Apple Shortcut (step-sync account)
+users/{uid}/steps/{date}     a day's steps, written by step sync (the step-sync account)
 ```
 
 ## One-time Firebase setup
@@ -59,8 +60,9 @@ users/{uid}/steps/{date}     today's steps, written by the Apple Shortcut (step-
 
 ## Hosting (Cloudflare Workers)
 
-The app is served as static files by a Worker named `bigsteppa` (see `wrangler.jsonc`).
-Every push to `main` rebuilds and redeploys it.
+The app is served by a Worker named `bigsteppa` (see `wrangler.jsonc`): static
+files, plus one route, `/api/steps`, in `worker/index.ts`. Every push to `main`
+rebuilds and redeploys it.
 
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
@@ -75,10 +77,13 @@ and offline next time. Barcode decoding runs on the phone (zxing-wasm, bundled).
 
 ## Steps
 
-Web apps can't read the Health app, so an Apple Shortcut reads today's steps and
-writes them to `users/{uid}/steps/{date}` through the Firestore REST API. It signs
-in as `steps@bigsteppa.app`, which `firestore.rules` only allows to write step
-documents. The full setup guide is in the app: Settings → Step sync.
+Web apps can't read the Health app, so a 3-action Apple Shortcut reads today's
+steps and opens `/api/steps?…&steps=<sum>` (the link comes from Settings → Step
+sync). The Worker signs in as `steps@bigsteppa.app`, which `firestore.rules` only
+allows to write step documents, and saves the count to `users/{uid}/steps/{date}`
+with a Firestore `maximum` transform, so a sync never lowers a saved count. The
+date comes from the phone's time zone as Cloudflare sees it. The link carries
+that account's password, which BigSteppa never stores.
 
 ## Scripts
 

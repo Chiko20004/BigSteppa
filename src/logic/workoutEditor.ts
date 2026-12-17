@@ -135,6 +135,15 @@ export function minutesSince(startedAt: Millis, now: Millis): number {
   return Math.max(1, Math.round((now - startedAt) / 60_000))
 }
 
+/** A running stopwatch: "4:09", "38:12", "1:02:05". */
+export function elapsedClock(startedAt: Millis, now: Millis): string {
+  const total = Math.max(0, Math.floor((now - startedAt) / 1000))
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = String(total % 60).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
+}
+
 /** 32 → "32 min", 65 → "1 h 05". */
 export function formatDuration(minutes: number): string {
   if (minutes < 60) return `${minutes} min`

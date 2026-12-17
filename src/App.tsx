@@ -1,7 +1,8 @@
 import { AppDataProvider } from './app/AppDataProvider'
+import { LiveWorkoutBar } from './app/LiveWorkoutBar'
 import { TabBar } from './app/TabBar'
 import { useTab } from './app/tabs'
-import { WorkoutLauncherProvider } from './app/WorkoutLauncher'
+import { useWorkoutLauncher, WorkoutLauncherProvider } from './app/WorkoutLauncher'
 import { SignIn } from './auth/SignIn'
 import { useAuth } from './auth/useAuth'
 import { FoodScreen } from './screens/food/FoodScreen'
@@ -15,7 +16,7 @@ export default function App() {
   if (auth.status === 'loading') return null
   if (auth.status === 'signedOut') {
     return (
-      <main className="flex min-h-dvh items-center p-6">
+      <main className="flex min-h-dvh items-center p-6 pt-[var(--safe-top)]">
         <SignIn />
       </main>
     )
@@ -28,17 +29,34 @@ export default function App() {
 }
 
 function Shell() {
-  const [tab, setTab] = useTab()
-
   return (
     <WorkoutLauncherProvider>
-      <main className="mx-auto min-h-dvh max-w-lg pt-[env(safe-area-inset-top)] pb-[calc(76px+env(safe-area-inset-bottom))]">
-        {tab === 'home' && <HomeScreen onNavigate={setTab} />}
-        {tab === 'train' && <TrainScreen />}
-        {tab === 'food' && <FoodScreen />}
-        {tab === 'progress' && <ProgressScreen />}
-      </main>
-      <TabBar current={tab} onChange={setTab} />
+      <Tabs />
     </WorkoutLauncherProvider>
+  )
+}
+
+function Tabs() {
+  const [tab, setTab] = useTab()
+  const { active } = useWorkoutLauncher()
+
+  return (
+    <>
+      <main
+        className={`mx-auto min-h-dvh max-w-lg pt-[var(--safe-top)] ${
+          active && tab !== 'train' ? 'pb-[calc(var(--tabbar-room)+68px)]' : 'pb-[calc(var(--tabbar-room)+8px)]'
+        }`}
+      >
+        <div key={tab} className="animate-rise">
+          {tab === 'home' && <HomeScreen onNavigate={setTab} />}
+          {tab === 'train' && <TrainScreen />}
+          {tab === 'food' && <FoodScreen />}
+          {tab === 'progress' && <ProgressScreen />}
+        </div>
+      </main>
+      {/* Train has its own big live card. */}
+      <LiveWorkoutBar hidden={tab === 'train'} />
+      <TabBar current={tab} onChange={setTab} />
+    </>
   )
 }

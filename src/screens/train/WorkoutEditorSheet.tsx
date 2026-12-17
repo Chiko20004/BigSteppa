@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react'
+import { haptic } from '../../lib/haptics'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppData } from '../../app/AppData'
 import { useWorkoutLauncher } from '../../app/WorkoutLauncher'
@@ -7,7 +8,7 @@ import { parseNumber } from '../../logic/goalsForm'
 import {
   draftsFromEntries,
   entriesFromDrafts,
-  formatDuration,
+  elapsedClock,
   minutesSince,
   withoutEmpty,
   type EntryDraft,
@@ -42,7 +43,7 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
   const [duration, setDuration] = useState(workout.durationMin === null ? '' : String(workout.durationMin))
   const [picking, setPicking] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const now = useNow(30_000)
+  const now = useNow(1000)
 
   const current = useMemo<GymWorkout>(() => {
     const minutes = parseNumber(duration)
@@ -96,6 +97,7 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
   )
 
   function finish() {
+    haptic()
     done.current = true
     stopRest()
     finishGymWorkout(uid, current)
@@ -117,21 +119,29 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
     onClose()
   }
 
-  const loggedSets = current.entries.reduce((n, e) => n + e.sets.filter((s) => s.reps > 0).length, 0)
+  const stats = workoutStats(withoutEmpty(current.entries))
 
   return (
     <>
       <Sheet
         title={inProgress ? 'Workout' : 'Edit workout'}
         onClose={onClose}
+        aside={
+          inProgress && (
+            <span className="flex items-center gap-2 rounded-full bg-iron-2 py-1.5 pr-3.5 pl-3" aria-label="Elapsed time">
+              <span aria-hidden="true" className="animate-live size-2 rounded-full bg-plate-red" />
+              <span className="numeral text-[22px]">{elapsedClock(workout.startedAt, now)}</span>
+            </span>
+          )
+        }
         footer={
           inProgress ? (
             <>
               <RestBar />
               <PrimaryButton onClick={finish}>
-                {loggedSets === 0
+                {stats.sets === 0
                   ? 'Finish workout'
-                  : `Finish workout, ${loggedSets} ${loggedSets === 1 ? 'set' : 'sets'}`}
+                  : `Finish workout, ${stats.sets} ${stats.sets === 1 ? 'set' : 'sets'}`}
               </PrimaryButton>
             </>
           ) : (
@@ -140,10 +150,18 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
         }
       >
         {inProgress ? (
-          <p className="text-[15px] text-muted">
-            Started at {clock.format(workout.startedAt)}, {formatDuration(minutesSince(workout.startedAt, now))} so far.
-            Everything saves as you go.
-          </p>
+          <dl className="grid grid-cols-3 gap-2">
+            {[
+              { label: 'Started', value: clock.format(workout.startedAt) },
+              { label: 'Sets', value: String(stats.sets) },
+              { label: 'Volume kg', value: stats.volumeKg.toLocaleString('en-GB') },
+            ].map((s) => (
+              <div key={s.label} className="rounded-2xl border border-iron-3 px-3 py-2.5">
+                <dt className="label text-[11px]">{s.label}</dt>
+                <dd className="numeral mt-1 text-[24px]">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
         ) : (
           <div className="grid grid-cols-2 gap-3 pt-1">
             <Field label="Date">
@@ -152,7 +170,7 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
                 value={date}
                 max={today}
                 onChange={(e) => e.target.value && setDate(e.target.value)}
-                className="w-full rounded-lg bg-iron-2 px-4 py-3 text-[17px] [color-scheme:dark]"
+                className="h-[54px] w-full rounded-2xl bg-iron-2 px-4 text-[17px] [color-scheme:dark]"
               />
             </Field>
             <Field label="Duration">
@@ -161,7 +179,7 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
           </div>
         )}
 
-        <div className="mt-5 flex flex-col gap-4">
+        <div className="mt-5 flex flex-col gap-3">
           {drafts.map((entry) => (
             <ExerciseBlock
               key={entry.key}
@@ -179,8 +197,8 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
         <button
           type="button"
           onClick={() => setPicking(true)}
-          className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-iron-3 font-semibold ${
-            drafts.length === 0 ? 'py-10 text-[18px]' : 'py-4'
+          className={`press mt-4 flex w-full items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-iron-4 font-bold ${
+            drafts.length === 0 ? 'py-12 text-[18px]' : 'py-4'
           }`}
         >
           <Plus size={20} aria-hidden="true" /> {drafts.length === 0 ? 'Add your first exercise' : 'Add exercise'}
@@ -192,7 +210,7 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
             onClick={() => (confirmDelete ? remove() : setConfirmDelete(true))}
             onBlur={() => setConfirmDelete(false)}
             className={`rounded-full px-5 py-2.5 text-[15px] ${
-              confirmDelete ? 'bg-plate-red font-semibold' : 'text-muted underline underline-offset-4'
+              confirmDelete ? 'bg-plate-red font-semibold' : 'text-faint underline underline-offset-4'
             }`}
           >
             {confirmDelete

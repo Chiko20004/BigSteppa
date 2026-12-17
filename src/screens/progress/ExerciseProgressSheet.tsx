@@ -111,8 +111,8 @@ function Details({
       <Compare sessions={sessions} workouts={workouts} exerciseId={exerciseId} />
 
       <section>
-        <h3 className="mb-2 text-[15px] text-muted">Every session</h3>
-        <ul className="overflow-hidden rounded-xl bg-iron-2">
+        <h3 className="label mb-3">Every session</h3>
+        <ul className="overflow-hidden rounded-3xl bg-iron-2">
           {[...sessions].reverse().map((s, i) => (
             <li key={s.workoutId} className={`px-4 py-3 ${i > 0 ? 'border-t border-iron-3' : ''}`}>
               <p className="flex items-baseline justify-between">
@@ -153,10 +153,10 @@ function Records({ records, bodyweight }: { records: ReturnType<typeof personalR
 
   return (
     <section>
-      <h3 className="mb-2 text-[15px] text-muted">Records</h3>
+      <h3 className="label mb-3">Records</h3>
       <dl className="grid grid-cols-2 gap-3">
         {tiles.map((t) => (
-          <div key={t.label} className="rounded-xl bg-iron-2 px-3.5 py-3">
+          <div key={t.label} className="rounded-3xl bg-iron-2 px-3.5 py-3">
             <dt className="text-[14px] text-muted">{t.label}</dt>
             <dd className="numeral mt-1.5 text-[24px]">{t.value}</dd>
             <dd className="mt-1 text-[13px] text-muted">{t.detail}</dd>
@@ -184,7 +184,7 @@ function Compare({
   if (!previous || !newest) {
     return (
       <section>
-        <h3 className="mb-2 text-[15px] text-muted">Compare two sessions</h3>
+        <h3 className="label mb-3">Compare two sessions</h3>
         <p className="text-muted">Log this exercise once more to compare two sessions side by side.</p>
       </section>
     )
@@ -197,7 +197,7 @@ function Compare({
   // Weight and volume rows only mean something when there's weight on the bar.
   const loaded = comparison !== null && (comparison.before.topKg > 0 || comparison.after.topKg > 0)
   const select =
-    'w-full appearance-none rounded-lg bg-iron-2 px-3 py-2.5 text-[15px] [color-scheme:dark] outline-none focus:ring-1 focus:ring-muted'
+    'w-full appearance-none h-12 rounded-2xl bg-iron-2 px-3 text-[15px] [color-scheme:dark] outline-none focus:ring-1 focus:ring-muted'
 
   const change = (n: number, suffix: string) => (
     <span className={n > 0 ? 'text-plate-green' : 'text-muted'}>{n === 0 ? 'same' : `${formatDelta(n)}${suffix}`}</span>
@@ -205,7 +205,7 @@ function Compare({
 
   return (
     <section>
-      <h3 className="mb-2 text-[15px] text-muted">Compare two sessions</h3>
+      <h3 className="label mb-3">Compare two sessions</h3>
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-[13px] text-muted">Earlier</span>

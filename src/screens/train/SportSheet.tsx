@@ -59,7 +59,7 @@ export function SportSheet({ workout, onClose }: { workout?: SportWorkout; onClo
             value={form.activity}
             onChange={(e) => set('activity')(e.target.value)}
             placeholder="Running, football…"
-            className="w-full rounded-lg bg-iron-2 px-4 py-3 text-[17px] outline-none placeholder:text-muted/60"
+            className="w-full h-[54px] rounded-2xl bg-iron-2 px-4 text-[17px] outline-none placeholder:text-muted/60"
           />
         </Field>
         <div className="-mt-2 flex flex-wrap gap-2">
@@ -91,7 +91,7 @@ export function SportSheet({ workout, onClose }: { workout?: SportWorkout; onClo
             value={form.date}
             max={today}
             onChange={(e) => set('date')(e.target.value)}
-            className="w-full rounded-lg bg-iron-2 px-4 py-3 text-[17px] [color-scheme:dark]"
+            className="w-full h-[54px] rounded-2xl bg-iron-2 px-4 text-[17px] [color-scheme:dark]"
           />
         </Field>
         <Field label="Notes (optional)">
@@ -99,7 +99,7 @@ export function SportSheet({ workout, onClose }: { workout?: SportWorkout; onClo
             value={form.notes}
             onChange={(e) => set('notes')(e.target.value)}
             rows={3}
-            className="w-full resize-none rounded-lg bg-iron-2 px-4 py-3 text-[17px] outline-none"
+            className="w-full resize-none rounded-2xl bg-iron-2 px-4 py-3 text-[17px] outline-none"
           />
         </Field>
       </div>

@@ -1,3 +1,4 @@
+import { PlateFace } from '../ui/Plate'
 import { FirebaseError } from 'firebase/app'
 import { signInWithEmailAndPassword } from 'firebase/auth'
 import { useState, type FormEvent } from 'react'
@@ -40,12 +41,20 @@ export function SignIn() {
   }
 
   const input =
-    'w-full rounded-lg border border-transparent bg-iron-2 px-4 py-3 text-[17px] outline-none placeholder:text-muted/60 focus:border-muted'
+    'w-full h-[54px] rounded-2xl border border-transparent bg-iron-2 px-4 text-[17px] outline-none placeholder:text-muted/60 focus:border-muted'
 
   return (
     <form onSubmit={submit} className="mx-auto flex w-full max-w-sm flex-col gap-3">
-      <h1 className="text-[40px] leading-none font-black tracking-tight [font-stretch:62%]">BigSteppa</h1>
-      <p className="mb-6 text-muted">Sign in to pick up where you left off.</p>
+      <PlateFace
+        color="var(--color-plate-red)"
+        fraction={1}
+        marking="BigSteppa"
+        className="animate-plate-load mx-auto mb-6 w-[62%]"
+      >
+        <span className="display text-[44px] italic">BS</span>
+      </PlateFace>
+      <h1 className="display text-center text-[64px] italic">BigSteppa</h1>
+      <p className="mb-6 text-center text-muted">Sign in to pick up where you left off.</p>
       <input
         className={input}
         type="email"
@@ -68,7 +77,7 @@ export function SignIn() {
       <button
         type="submit"
         disabled={busy}
-        className="mt-2 rounded-2xl bg-chalk py-3.5 text-[17px] font-semibold text-iron disabled:opacity-50"
+        className="mt-2 press h-[58px] rounded-full bg-chalk text-[17px] font-bold text-iron disabled:opacity-50"
       >
         {busy ? 'Signing in…' : 'Sign in'}
       </button>

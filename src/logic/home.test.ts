@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { builtInsToSeed } from '../data/builtInExercises'
 import type { Exercise, GymWorkout, SportWorkout } from '../model/types'
-import { liftChange, relativeDay, sessionLabel, weekOf } from './home'
+import { groupByWeek, liftChange, relativeDay, sessionLabel, weekLabel, weekOf } from './home'
 import type { ExerciseSummary } from './progression'
 
 describe('relativeDay', () => {
@@ -105,5 +105,25 @@ describe('liftChange', () => {
 
   it('marks a first session', () => {
     expect(liftChange(summary(85, 6), null)).toEqual({ kind: 'first' })
+  })
+})
+
+describe('weekLabel', () => {
+  // Thursday 17 December 2026.
+  const today = '2026-12-17'
+  it('names this week and last week, then the Monday', () => {
+    expect(weekLabel('2026-12-14', today)).toBe('This week')
+    expect(weekLabel('2026-12-20', today)).toBe('This week')
+    expect(weekLabel('2026-12-13', today)).toBe('Last week')
+    expect(weekLabel('2026-12-07', today)).toBe('Last week')
+    expect(weekLabel('2026-12-06', today)).toBe('Week of 30 Nov')
+  })
+
+  it('groups newest-first sessions by week', () => {
+    const groups = groupByWeek([{ date: '2026-12-16' }, { date: '2026-12-14' }, { date: '2026-12-09' }], today)
+    expect(groups.map((g) => [g.label, g.items.length])).toEqual([
+      ['This week', 2],
+      ['Last week', 1],
+    ])
   })
 })

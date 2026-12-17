@@ -137,8 +137,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="mb-2 text-[15px] text-muted">{title}</h3>
-      <div className="overflow-hidden rounded-xl bg-iron-2">{children}</div>
+      <h3 className="label mb-3">{title}</h3>
+      <div className="overflow-hidden rounded-3xl bg-iron-2">{children}</div>
     </section>
   )
 }

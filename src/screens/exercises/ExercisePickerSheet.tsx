@@ -108,7 +108,7 @@ export function ExercisePickerSheet({
         <button
           type="button"
           onClick={() => setCreating(name)}
-          className="mb-1 flex w-full items-center gap-3 rounded-lg border border-dashed border-iron-3 px-4 py-3 text-left"
+          className="mb-1 flex w-full items-center gap-3 rounded-2xl border border-dashed border-iron-4 px-4 py-3 text-left"
         >
           <Plus size={20} className="text-plate-green" aria-hidden="true" />
           <span>

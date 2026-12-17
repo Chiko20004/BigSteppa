@@ -60,7 +60,7 @@ export function WeighInSheet({
               const other = existing.find((w) => w.date === e.target.value)
               if (other) setKg(String(other.kg))
             }}
-            className="w-full rounded-lg bg-iron-2 px-4 py-3 text-[17px] [color-scheme:dark]"
+            className="w-full h-[54px] rounded-2xl bg-iron-2 px-4 text-[17px] [color-scheme:dark]"
           />
         </Field>
       </div>

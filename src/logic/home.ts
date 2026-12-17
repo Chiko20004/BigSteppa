@@ -53,6 +53,30 @@ export function weekOf(today: LocalDate): LocalDate[] {
   return Array.from({ length: 7 }, (_, i) => addDays(monday, i))
 }
 
+const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
+
+/** "This week", "Last week", then "Week of 30 Nov" (the Monday). */
+export function weekLabel(date: LocalDate, today: LocalDate): string {
+  const monday = weekOf(date)[0] ?? date
+  const thisMonday = weekOf(today)[0] ?? today
+  if (monday === thisMonday) return 'This week'
+  if (monday === addDays(thisMonday, -7)) return 'Last week'
+  const [y, m, d] = monday.split('-').map(Number) as [number, number, number]
+  return `Week of ${dayMonth.format(new Date(y, m - 1, d))}`
+}
+
+/** Sessions grouped by week, newest first, keeping the order they come in. */
+export function groupByWeek<T extends { date: LocalDate }>(items: readonly T[], today: LocalDate): { label: string; items: T[] }[] {
+  const groups: { label: string; items: T[] }[] = []
+  for (const item of items) {
+    const label = weekLabel(item.date, today)
+    const last = groups.at(-1)
+    if (last?.label === label) last.items.push(item)
+    else groups.push({ label, items: [item] })
+  }
+  return groups
+}
+
 export type LiftChange =
   | { kind: 'first' }
   | { kind: 'kg'; delta: number }

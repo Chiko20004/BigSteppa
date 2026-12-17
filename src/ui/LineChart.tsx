@@ -83,6 +83,13 @@ export function LineChart({ points, color, format, readout, label, height = 180,
   const y = (v: number) => PAD.top + (1 - (v - lo) / (hi - lo)) * innerH
 
   const path = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(p).toFixed(1)},${y(p.y).toFixed(1)}`).join(' ')
+  const firstPoint = points[0]
+  const lastPoint = points[last]
+  const area =
+    firstPoint && lastPoint && points.length > 1
+      ? `${path} L${x(lastPoint).toFixed(1)},${PAD.top + innerH} L${x(firstPoint).toFixed(1)},${PAD.top + innerH} Z`
+      : null
+  const gradientId = `fade-${label.length}-${points.length}`
   const ticks = [hi - pad, (hi + lo) / 2, lo + pad]
   const showMarkers = markers && points.length <= 40
 
@@ -108,8 +115,8 @@ export function LineChart({ points, color, format, readout, label, height = 180,
   return (
     <figure>
       <figcaption className="mb-2 flex items-baseline justify-between gap-3" aria-live="polite">
-        <span>{readout ? readout(current) : <span className="numeral text-[26px]">{format(current.y)}</span>}</span>
-        <span className="text-[14px] text-muted">{formatShortDate(current.date)}</span>
+        <span>{readout ? readout(current) : <span className="display text-[40px]">{format(current.y)}</span>}</span>
+        <span className="label">{formatShortDate(current.date)}</span>
       </figcaption>
       <div ref={box} className="relative" style={{ height }}>
         {width > 0 && (
@@ -127,9 +134,23 @@ export function LineChart({ points, color, format, readout, label, height = 180,
             onPointerMove={(e) => e.buttons > 0 && pick(e)}
             className="touch-none select-none outline-none"
           >
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" style={{ stopColor: color, stopOpacity: 0.22 }} />
+                <stop offset="1" style={{ stopColor: color, stopOpacity: 0 }} />
+              </linearGradient>
+            </defs>
             {ticks.map((t) => (
               <g key={t}>
-                <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke="var(--color-iron-3)" strokeWidth="1" />
+                <line
+                  x1={PAD.left}
+                  x2={width - PAD.right}
+                  y1={y(t)}
+                  y2={y(t)}
+                  stroke="var(--color-iron-3)"
+                  strokeWidth="1"
+                  strokeDasharray="2 4"
+                />
                 <text x={PAD.left - 6} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="var(--color-muted)">
                   {format(t)}
                 </text>
@@ -160,7 +181,8 @@ export function LineChart({ points, color, format, readout, label, height = 180,
               ),
             )}
 
-            <path d={path} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+            {area && <path d={area} fill={`url(#${gradientId})`} />}
+            <path d={path} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
 
             {points.map((p, i) =>
               showMarkers || i === index ? (
@@ -168,10 +190,10 @@ export function LineChart({ points, color, format, readout, label, height = 180,
                   key={`m-${p.date}-${i}`}
                   cx={x(p)}
                   cy={y(p.y)}
-                  r={i === index ? 5 : 4}
+                  r={i === index ? 6 : 4}
                   fill={p.marked ? 'var(--color-iron)' : color}
                   stroke={p.marked ? color : 'var(--color-iron)'}
-                  strokeWidth="2"
+                  strokeWidth={i === index ? 3 : 2}
                 />
               ) : null,
             )}

@@ -26,55 +26,50 @@ export function RestBar() {
 
   if (!rest) return null
   const fraction = rest.totalSeconds > 0 ? left / rest.totalSeconds : 0
+  const round = 'press flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-[15px] font-bold'
 
   return (
     <div
       role="timer"
       aria-live={over ? 'assertive' : 'off'}
-      className={`relative mb-3 overflow-hidden rounded-xl ${over ? 'bg-plate-yellow text-iron' : 'bg-iron-2'}`}
+      className={`animate-rise relative mb-3 overflow-hidden rounded-3xl transition-colors duration-300 ${
+        over ? 'bg-plate-yellow text-iron' : 'bg-iron-2'
+      }`}
     >
-      {!over && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-y-0 left-0 bg-plate-green/25 transition-[width] duration-300 ease-linear"
-          style={{ width: `${fraction * 100}%` }}
-        />
-      )}
-      <div className="relative flex items-center justify-between gap-2 px-4 py-2">
-        <p className="flex items-baseline gap-2">
-          <span className="text-[15px]">{over ? 'Rest over' : 'Rest'}</span>
-          {!over && <span className="numeral text-[28px]">{formatClock(left)}</span>}
-        </p>
-        <div className="flex items-center gap-1">
-          {!over && (
+      <div className="relative flex items-center gap-3 py-2.5 pr-2.5 pl-4">
+        <p className="flex min-w-0 flex-1 items-baseline gap-2.5">
+          {over ? (
+            <span className="display text-[34px]">Rest over</span>
+          ) : (
             <>
-              <button
-                type="button"
-                onClick={() => adjustRest(-REST_STEP_SECONDS)}
-                aria-label="15 seconds less"
-                className="rounded-full px-3 py-2 text-[15px] font-medium active:bg-iron-3"
-              >
-                −15
-              </button>
-              <button
-                type="button"
-                onClick={() => adjustRest(REST_STEP_SECONDS)}
-                aria-label="15 seconds more"
-                className="rounded-full px-3 py-2 text-[15px] font-medium active:bg-iron-3"
-              >
-                +15
-              </button>
+              <span className="display w-[3.2ch] text-[44px]">{formatClock(left)}</span>
+              <span className="label">Rest</span>
             </>
           )}
-          <button
-            type="button"
-            onClick={stopRest}
-            className={`rounded-full px-3 py-2 text-[15px] font-semibold ${over ? '' : 'text-muted'}`}
-          >
-            {over ? 'Dismiss' : 'Skip'}
-          </button>
-        </div>
+        </p>
+        {!over && (
+          <>
+            <button type="button" onClick={() => adjustRest(-REST_STEP_SECONDS)} aria-label="15 seconds less" className={`${round} bg-iron-3`}>
+              −15
+            </button>
+            <button type="button" onClick={() => adjustRest(REST_STEP_SECONDS)} aria-label="15 seconds more" className={`${round} bg-iron-3`}>
+              +15
+            </button>
+          </>
+        )}
+        <button type="button" onClick={stopRest} className={`${round} ${over ? 'bg-iron text-chalk' : 'text-muted'}`}>
+          {over ? 'Go' : 'Skip'}
+        </button>
       </div>
+      {/* Drains from full to empty as the rest runs out. */}
+      {!over && (
+        <div aria-hidden="true" className="h-1.5 bg-iron-3">
+          <div
+            className="h-full rounded-r-full bg-plate-green transition-[width] duration-300 ease-linear"
+            style={{ width: `${fraction * 100}%` }}
+          />
+        </div>
+      )}
     </div>
   )
 }

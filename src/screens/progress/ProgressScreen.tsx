@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useAppData } from '../../app/AppData'
 import { dataOr, useLiveQuery } from '../../hooks/useLive'
@@ -28,8 +28,8 @@ export function ProgressScreen() {
   const weighIns = dataOr(useLiveQuery(`weighIns/${uid}/${from}`, () => weighInsSinceQuery(uid, from)), [])
 
   return (
-    <div className="flex flex-col gap-8 px-5 pt-3 pb-6">
-      <h1 className="text-[28px] leading-none font-black tracking-tight [font-stretch:62%]">Progress</h1>
+    <div className="flex flex-col gap-9 px-5 pt-4 pb-6">
+      <h1 className="display text-[52px]">Progress</h1>
       <BodyweightSection weighIns={weighIns} onLog={(date) => setWeighIn({ date })} />
       <ExercisesSection onOpen={setOpenExercise} />
 
@@ -46,9 +46,14 @@ function BodyweightSection({ weighIns, onLog }: { weighIns: WeighIn[]; onLog: (d
 
   return (
     <section>
-      <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-[15px] text-muted">Bodyweight</h2>
-        <button type="button" onClick={() => onLog()} className="-my-2 py-2 text-[15px] font-medium">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="label">Bodyweight</h2>
+        <button
+          type="button"
+          onClick={() => onLog()}
+          className="press -my-1 flex items-center gap-1.5 rounded-full bg-chalk py-2 pr-4 pl-3 text-[15px] font-bold text-iron"
+        >
+          <Plus size={17} strokeWidth={2.6} aria-hidden="true" />
           Log weight
         </button>
       </div>
@@ -68,15 +73,17 @@ function BodyweightSection({ weighIns, onLog }: { weighIns: WeighIn[]; onLog: (d
               label={`Bodyweight 7-day average over ${points.length} weigh-ins`}
               readout={(p) => (
                 <span className="flex items-baseline gap-2">
-                  <span className="numeral text-[28px]">{formatKg(p.y)}</span>
-                  <span className="text-muted">kg average</span>
-                  <span className="text-[14px] text-muted">weighed {formatKg(p.dot ?? p.y)}</span>
+                  <span className="display text-[64px]">{formatKg(p.y)}</span>
+                  <span className="leading-tight text-muted">
+                    <span className="block text-[15px]">kg average</span>
+                    <span className="block text-[13px]">weighed {formatKg(p.dot ?? p.y)}</span>
+                  </span>
                 </span>
               )}
             />
           ) : (
-            <p>
-              <span className="numeral text-[28px]">{formatKg(latest.kg)}</span> <span className="text-muted">kg</span>
+            <p className="flex items-baseline gap-2">
+              <span className="display text-[64px]">{formatKg(latest.kg)}</span> <span className="text-muted">kg</span>
             </p>
           )}
 
@@ -89,13 +96,18 @@ function BodyweightSection({ weighIns, onLog }: { weighIns: WeighIn[]; onLog: (d
             </span>
           </div>
 
-          <p className="mt-3 text-[15px]">
-            {change
-              ? `Average ${change.delta === 0 ? 'unchanged' : `${formatDelta(change.delta)} kg`} since ${formatShortDate(change.since)}.`
-              : 'The change shows once you have two weeks of weigh-ins.'}
-          </p>
+          {change ? (
+            <p className="mt-4 flex items-baseline gap-2 rounded-2xl bg-iron-2 px-4 py-3 text-[15px]">
+              <span className="numeral text-[24px]">
+                {change.delta === 0 ? '±0' : formatDelta(change.delta)}
+              </span>
+              <span className="text-muted">kg average since {formatShortDate(change.since)}</span>
+            </p>
+          ) : (
+            <p className="mt-4 text-[15px] text-muted">The change shows once you have two weeks of weigh-ins.</p>
+          )}
 
-          <ul className="mt-4 overflow-hidden rounded-xl bg-iron-2" aria-label="Recent weigh-ins">
+          <ul className="mt-3 overflow-hidden rounded-3xl bg-iron-2" aria-label="Recent weigh-ins">
             {[...weighIns]
               .reverse()
               .slice(0, 5)
@@ -104,10 +116,13 @@ function BodyweightSection({ weighIns, onLog }: { weighIns: WeighIn[]; onLog: (d
                   <button
                     type="button"
                     onClick={() => onLog(w.date)}
-                    className="flex w-full items-center justify-between px-4 py-2.5 text-left"
+                    className="flex w-full items-center justify-between px-4 py-3 text-left active:bg-iron-3"
                   >
                     <span className="text-muted">{formatShortDate(w.date)}</span>
-                    <span className="tabular-nums">{formatKg(w.kg)} kg</span>
+                    <span>
+                      <span className="numeral text-[20px]">{formatKg(w.kg)}</span>{' '}
+                      <span className="text-[13px] text-muted">kg</span>
+                    </span>
                   </button>
                 </li>
               ))}
@@ -134,11 +149,11 @@ function ExercisesSection({ onOpen }: { onOpen: (exerciseId: string) => void }) 
 
   return (
     <section>
-      <h2 className="mb-3 text-[15px] text-muted">Exercises</h2>
+      <h2 className="label mb-4">Exercises</h2>
       {recent.status === 'loading' ? null : ordered.length === 0 ? (
         <p className="text-muted">Finish a workout and every exercise you did shows up here, with charts and records.</p>
       ) : (
-        <ul className="overflow-hidden rounded-xl bg-iron-2">
+        <ul className="overflow-hidden rounded-3xl bg-iron-2">
           {ordered.map((u, i) => {
             const exercise = exercisesById.get(u.exerciseId)
             return (
@@ -146,21 +161,23 @@ function ExercisesSection({ onOpen }: { onOpen: (exerciseId: string) => void }) 
                 <button
                   type="button"
                   onClick={() => onOpen(u.exerciseId)}
-                  className="flex w-full items-center gap-3 px-3 py-2.5 text-left"
+                  className="flex w-full items-center gap-3.5 px-3.5 py-3 text-left active:bg-iron-3"
                 >
-                  {exercise && <MuscleThumb targets={musclesFor(exercise)} />}
+                  {exercise && <MuscleThumb targets={musclesFor(exercise)} size={46} />}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">
-                      {exercise?.name ?? 'Removed exercise'}
+                    <span className="flex items-center gap-2">
+                      <span className="truncate font-semibold">{exercise?.name ?? 'Removed exercise'}</span>
                       {tracked.includes(u.exerciseId) && (
-                        <span className="ml-2 text-[13px] font-normal text-muted">tracked</span>
+                        <span className="shrink-0 rounded-full bg-plate-green/15 px-2 py-0.5 text-[11px] font-bold text-plate-green">
+                          Tracked
+                        </span>
                       )}
                     </span>
                     <span className="block text-[14px] text-muted">
                       {u.sessions} {u.sessions === 1 ? 'session' : 'sessions'}, last {when(u.lastDate)}
                     </span>
                   </span>
-                  <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
+                  <ChevronRight size={18} className="shrink-0 text-faint" aria-hidden="true" />
                 </button>
               </li>
             )

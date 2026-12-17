@@ -26,6 +26,8 @@ interface WorkoutLauncher {
   stopRest: () => void
   /** Shows the post-workout summary once the workout screen closes. */
   showSummary: (summary: WorkoutSummary) => void
+  /** A workout or sport screen is open over the tabs. */
+  isOpen: boolean
 }
 
 export interface Rest {
@@ -81,6 +83,7 @@ export function WorkoutLauncherProvider({ children }: { children: ReactNode }) {
     },
     stopRest,
     showSummary: setSummary,
+    isOpen: open !== null || summary !== null,
   }
 
   const close = () => setOpen(null)

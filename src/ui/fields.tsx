@@ -12,8 +12,8 @@ export function Field({
   children: ReactNode
 }) {
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-[15px] text-muted">{label}</span>
+    <label className="flex flex-col gap-2">
+      <span className="label">{label}</span>
       {children}
       {error ? (
         <span className="text-[14px] text-plate-yellow">{error}</span>
@@ -41,7 +41,7 @@ export function NumberInput({
 }) {
   return (
     <div
-      className={`flex items-center rounded-lg border bg-iron-2 px-4 focus-within:border-muted ${
+      className={`flex h-[54px] items-center rounded-2xl border bg-iron-2 px-4 transition-colors focus-within:border-iron-4 focus-within:bg-iron-3 ${
         invalid ? 'border-plate-yellow' : 'border-transparent'
       }`}
     >
@@ -51,9 +51,9 @@ export function NumberInput({
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="min-w-0 flex-1 bg-transparent py-3 text-[17px] tabular-nums outline-none placeholder:text-muted/60"
+        className="numeral min-w-0 flex-1 bg-transparent text-[24px] outline-none placeholder:text-faint"
       />
-      {suffix && <span className="pl-2 text-muted">{suffix}</span>}
+      {suffix && <span className="pl-2 text-[15px] text-muted">{suffix}</span>}
     </div>
   )
 }
@@ -71,15 +71,15 @@ export function Segmented<T extends string>({
 }) {
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-[15px] text-muted">{label}</legend>
-      <div className="flex rounded-lg bg-iron-2 p-1">
+      <legend className="label mb-2">{label}</legend>
+      <div className="flex rounded-full bg-iron-2 p-1">
         {options.map((o) => (
           <button
             key={o.id}
             type="button"
             aria-pressed={value === o.id}
             onClick={() => onChange(o.id)}
-            className={`flex-1 rounded-md py-2.5 text-[15px] ${
+            className={`flex-1 rounded-full py-2.5 text-[15px] transition-colors duration-200 ${
               value === o.id ? 'bg-chalk font-semibold text-iron' : 'text-chalk'
             }`}
           >
@@ -104,15 +104,15 @@ export function ChoiceList<T extends string>({
 }) {
   return (
     <fieldset className="flex flex-col">
-      <legend className="mb-1.5 text-[15px] text-muted">{label}</legend>
-      <div className="overflow-hidden rounded-lg bg-iron-2">
+      <legend className="label mb-2">{label}</legend>
+      <div className="overflow-hidden rounded-2xl bg-iron-2">
         {options.map((o, i) => (
           <button
             key={o.id}
             type="button"
             aria-pressed={value === o.id}
             onClick={() => onChange(o.id)}
-            className={`flex w-full items-center justify-between px-4 py-3 text-left text-[16px] ${
+            className={`flex w-full items-center justify-between px-4 py-3.5 text-left text-[16px] active:bg-iron-3 ${
               i > 0 ? 'border-t border-iron-3' : ''
             }`}
           >
@@ -143,7 +143,7 @@ export function PrimaryButton({
     <button
       type={type}
       onClick={onClick}
-      className="w-full rounded-2xl bg-chalk py-3.5 text-[17px] font-semibold text-iron active:opacity-80"
+      className="press h-[58px] w-full rounded-full bg-chalk text-[17px] font-bold text-iron shadow-[0_8px_24px_-10px_rgb(243_240_232/0.45)]"
     >
       {children}
     </button>

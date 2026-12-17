@@ -1,33 +1,46 @@
 import { ChartLine, Dumbbell, House, Utensils, type LucideIcon } from 'lucide-react'
-import type { Tab } from './tabs'
+import { haptic } from '../lib/haptics'
+import { TABS, type Tab } from './tabs'
 
-const ITEMS: readonly { tab: Tab; label: string; Icon: LucideIcon }[] = [
-  { tab: 'home', label: 'Home', Icon: House },
-  { tab: 'train', label: 'Train', Icon: Dumbbell },
-  { tab: 'food', label: 'Food', Icon: Utensils },
-  { tab: 'progress', label: 'Progress', Icon: ChartLine },
-]
+const ITEMS: Record<Tab, { label: string; Icon: LucideIcon }> = {
+  home: { label: 'Home', Icon: House },
+  train: { label: 'Train', Icon: Dumbbell },
+  food: { label: 'Food', Icon: Utensils },
+  progress: { label: 'Progress', Icon: ChartLine },
+}
 
+/** Floating bar at the bottom. The chalk pill slides to the tab you pick. */
 export function TabBar({ current, onChange }: { current: Tab; onChange: (tab: Tab) => void }) {
+  const index = TABS.indexOf(current)
+
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-iron-3 bg-iron/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="fixed inset-x-0 bottom-[max(calc(var(--safe-bottom)-10px),12px)] z-40 px-4"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
-        {ITEMS.map(({ tab, label, Icon }) => {
+      <ul className="glass relative mx-auto grid h-[64px] max-w-lg grid-cols-4 rounded-full p-1.5">
+        <li
+          aria-hidden="true"
+          className="absolute inset-y-1.5 left-1.5 w-[calc((100%-12px)/4)] rounded-full bg-chalk transition-transform duration-300 ease-[var(--ease-snap)]"
+          style={{ transform: `translateX(${index * 100}%)` }}
+        />
+        {TABS.map((tab) => {
+          const { label, Icon } = ITEMS[tab]
           const active = tab === current
           return (
-            <li key={tab}>
+            <li key={tab} className="relative">
               <button
                 type="button"
-                onClick={() => onChange(tab)}
+                onClick={() => {
+                  if (!active) haptic()
+                  onChange(tab)
+                }}
                 aria-current={active ? 'page' : undefined}
-                className={`flex w-full flex-col items-center gap-1 pt-2.5 pb-2 text-[12px] ${
-                  active ? 'font-semibold text-chalk' : 'text-muted'
+                className={`flex size-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors duration-200 ${
+                  active ? 'text-iron' : 'text-muted'
                 }`}
               >
-                <Icon size={24} strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
+                <Icon size={22} strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
                 {label}
               </button>
             </li>

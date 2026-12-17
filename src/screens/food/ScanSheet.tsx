@@ -107,7 +107,7 @@ export function ScanSheet({ onDetected, onBack }: { onDetected: (barcode: string
               setTypedError(null)
             }}
             placeholder="3017620422003"
-            className="w-full rounded-lg bg-iron-2 px-4 py-3 text-[17px] tabular-nums outline-none placeholder:text-muted/50"
+            className="w-full h-[54px] rounded-2xl bg-iron-2 px-4 text-[17px] tabular-nums outline-none placeholder:text-muted/50"
           />
         </Field>
         {typed.trim() !== '' && <PrimaryButton onClick={submitTyped}>Look it up</PrimaryButton>}

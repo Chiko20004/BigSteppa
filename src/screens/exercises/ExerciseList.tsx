@@ -9,7 +9,7 @@ import type { ExerciseGroup } from './useExerciseGroups'
 export function ExerciseSearchField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div className="sticky top-0 z-10 bg-iron pt-3 pb-3">
-      <div className="flex items-center gap-2 rounded-lg bg-iron-2 px-3">
+      <div className="flex items-center gap-2 rounded-full bg-iron-2 px-4">
         <Search size={18} className="text-muted" aria-hidden="true" />
         <input
           type="search"
@@ -39,8 +39,8 @@ export function ExerciseList({
     <>
       {groups.map(({ group, items }) => (
         <section key={group} className="mt-3">
-          <h3 className="mb-1.5 text-[15px] text-muted">{muscleLabel(group)}</h3>
-          <ul className="overflow-hidden rounded-lg bg-iron-2">
+          <h3 className="label mb-3">{muscleLabel(group)}</h3>
+          <ul className="overflow-hidden rounded-3xl bg-iron-2">
             {items.map((e, i) => {
               const targets = musclesFor(e)
               return (

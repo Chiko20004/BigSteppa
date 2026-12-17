@@ -44,7 +44,7 @@ export function QuickAddSheet({ date, onLogged, onBack }: { date: LocalDate; onL
             value={form.name}
             onChange={(e) => set('name')(e.target.value)}
             placeholder="Kebab, restaurant lunch…"
-            className="w-full rounded-lg bg-iron-2 px-4 py-3 text-[17px] outline-none placeholder:text-muted/60"
+            className="w-full h-[54px] rounded-2xl bg-iron-2 px-4 text-[17px] outline-none placeholder:text-muted/60"
           />
         </Field>
         <div className="grid grid-cols-2 gap-3">

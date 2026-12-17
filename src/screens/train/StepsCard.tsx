@@ -1,5 +1,7 @@
+import { Footprints, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { useAppData } from '../../app/AppData'
+import { useCountUp } from '../../hooks/useCountUp'
 import { useLiveDoc } from '../../hooks/useLive'
 import { parseSteps, parseSyncTime, shortcutRunUrl } from '../../logic/steps'
 import { stepsRef } from '../../lib/refs'
@@ -14,32 +16,44 @@ export function StepsCard() {
   const doc = live.status === 'ready' ? live.data : null
   const steps = doc ? parseSteps(doc.steps) : null
   const time = doc ? parseSyncTime(doc.time) : null
+  const shown = useCountUp(steps ?? 0, 1100)
 
   return (
-    <section className="rounded-2xl bg-iron-2 px-4 py-3.5" aria-label="Total steps today">
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-[15px] text-muted">Total steps today</h2>
-          {steps !== null ? (
-            <p className="mt-1 flex items-baseline gap-2">
-              <span className="numeral text-[36px]">{formatInt(steps)}</span>
-              {time && <span className="text-[14px] text-muted">at {time}</span>}
-            </p>
-          ) : (
-            <p className="mt-1 text-[15px]">{live.status === 'loading' ? ' ' : 'Not synced yet today.'}</p>
-          )}
-        </div>
+    <section className="relative overflow-hidden rounded-3xl bg-iron-2 px-5 pt-4 pb-4" aria-label="Total steps today">
+      {/* A big faint footprint watermark: this is the steppa's number. */}
+      <Footprints
+        aria-hidden="true"
+        size={150}
+        strokeWidth={1.2}
+        className="pointer-events-none absolute -right-6 -bottom-8 rotate-[-18deg] text-chalk opacity-[0.05]"
+      />
+      <div className="relative flex items-start justify-between gap-3">
+        <h2 className="label pt-1">Total steps today</h2>
         <a
           href={shortcutRunUrl()}
-          className="shrink-0 rounded-full bg-iron-3 px-4 py-2.5 text-[15px] font-semibold active:opacity-80"
+          className="press -mt-0.5 -mr-1 flex items-center gap-1.5 rounded-full bg-iron-3 px-3.5 py-2 text-[14px] font-semibold"
         >
-          Sync now
+          <RefreshCw size={15} strokeWidth={2.4} aria-hidden="true" />
+          Sync
         </a>
       </div>
-      {steps === null && live.status !== 'loading' && (
-        <button type="button" onClick={() => setSetup(true)} className="mt-2 text-[14px] text-muted underline underline-offset-4">
-          Set up step sync
-        </button>
+      {steps !== null ? (
+        <div className="relative mt-1">
+          <p className="display text-[68px]">{formatInt(Math.round(shown))}</p>
+          {time && <p className="mt-1 text-[14px] text-muted">Synced at {time}</p>}
+        </div>
+      ) : (
+        <div className="relative mt-2">
+          <p className="display text-[68px] text-iron-4">0</p>
+          {live.status !== 'loading' && (
+            <p className="mt-1 text-[14px] text-muted">
+              Not synced yet today.{' '}
+              <button type="button" onClick={() => setSetup(true)} className="font-semibold text-chalk underline underline-offset-4">
+                Set up step sync
+              </button>
+            </p>
+          )}
+        </div>
       )}
       {setup && <StepSyncSheet onClose={() => setSetup(false)} />}
     </section>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GymWorkout, WorkSet } from '../model/types'
 import {
+  elapsedClock,
   EMPTY_SET,
   entriesFromDrafts,
   fillFromHint,
@@ -166,5 +167,14 @@ describe('setLabels', () => {
       'W',
       '2',
     ])
+  })
+})
+
+describe('elapsedClock', () => {
+  it('reads like a stopwatch', () => {
+    expect(elapsedClock(0, 249_000)).toBe('4:09')
+    expect(elapsedClock(0, 38 * 60_000 + 12_000)).toBe('38:12')
+    expect(elapsedClock(0, 3_725_000)).toBe('1:02:05')
+    expect(elapsedClock(5000, 0)).toBe('0:00')
   })
 })

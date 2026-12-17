@@ -42,11 +42,11 @@ export function NewFoodSheet({
     onNext({ ...r.value, barcode, libraryId: null })
   }
 
-  const text = 'w-full rounded-lg bg-iron-2 px-4 py-3 text-[17px] outline-none placeholder:text-muted/60'
+  const text = 'w-full h-[54px] rounded-2xl bg-iron-2 px-4 text-[17px] outline-none placeholder:text-muted/60'
 
   return (
     <Sheet title="New food" onClose={onBack} footer={<PrimaryButton onClick={next}>Save and choose amount</PrimaryButton>}>
-      {note && <p className="mb-4 rounded-lg bg-iron-2 px-4 py-3 text-[15px] text-muted">{note}</p>}
+      {note && <p className="mb-4 rounded-2xl bg-iron-2 px-4 py-3 text-[15px] text-muted">{note}</p>}
       <div className="flex flex-col gap-5 pt-1">
         <Field label="Name" error={errors.name}>
           <input type="text" value={form.name} onChange={(e) => set('name')(e.target.value)} className={text} />

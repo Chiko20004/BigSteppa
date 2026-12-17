@@ -75,7 +75,7 @@ export function GoalsSheet({ onClose }: { onClose: () => void }) {
         {errors.body && <p className="text-[14px] text-plate-yellow">{errors.body}</p>}
       </section>
 
-      <section className="mt-8 rounded-xl bg-iron-2 px-4 py-4" aria-live="polite">
+      <section className="mt-8 rounded-3xl bg-iron-2 px-4 py-4" aria-live="polite">
         {suggestion ? (
           <>
             <p className="text-[15px] text-muted">Suggested per day</p>

@@ -19,7 +19,7 @@ function CopyField({ label, value, multiline = false }: { label: string; value: 
     }
   }
   return (
-    <div className="mt-2 rounded-lg bg-iron px-3 py-2.5">
+    <div className="mt-2 rounded-2xl bg-iron px-3 py-2.5">
       <div className="flex items-center justify-between gap-3">
         <span className="text-[13px] text-muted">{label}</span>
         <button
@@ -40,7 +40,7 @@ function CopyField({ label, value, multiline = false }: { label: string; value: 
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <li className="rounded-xl bg-iron-2 px-4 py-3.5">
+    <li className="rounded-3xl bg-iron-2 px-4 py-3.5">
       <h3 className="flex items-baseline gap-2.5 font-semibold">
         <span className="numeral text-[20px] text-muted">{n}</span>
         {title}
@@ -101,7 +101,7 @@ export function StepSyncSheet({ onClose }: { onClose: () => void }) {
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            className="mt-2 w-full rounded-lg bg-iron px-4 py-3 text-[17px] outline-none placeholder:text-muted/60"
+            className="mt-2 w-full h-[54px] rounded-2xl bg-iron px-4 text-[17px] outline-none placeholder:text-muted/60"
           />
           {link && <CopyField label="Your link" value={link} />}
         </Step>

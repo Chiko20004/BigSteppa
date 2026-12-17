@@ -59,7 +59,7 @@ export function AddFoodSheet({ onClose, ...actions }: AddFoodActions & { onClose
           void searchOnline()
         }}
       >
-        <div className="flex items-center gap-2 rounded-lg bg-iron-2 px-3">
+        <div className="flex items-center gap-2 rounded-full bg-iron-2 px-4">
           <Search size={18} className="text-muted" aria-hidden="true" />
           <input
             type="search"
@@ -83,13 +83,13 @@ export function AddFoodSheet({ onClose, ...actions }: AddFoodActions & { onClose
       </div>
 
       <section className="mt-6">
-        <h3 className="mb-1.5 text-[15px] text-muted">{term ? 'Your foods' : 'Recent'}</h3>
+        <h3 className="label mb-3">{term ? 'Your foods' : 'Recent'}</h3>
         {loading ? null : mine.length === 0 ? (
           <p className="text-[15px] text-muted">
             {term ? `Nothing saved matches “${term}”.` : 'Foods you log are saved here for one-tap logging.'}
           </p>
         ) : (
-          <ul className="overflow-hidden rounded-lg bg-iron-2">
+          <ul className="overflow-hidden rounded-3xl bg-iron-2">
             {mine.map((f, i) => (
               <li key={f.id} className={i > 0 ? 'border-t border-iron-3' : ''}>
                 <button
@@ -111,12 +111,12 @@ export function AddFoodSheet({ onClose, ...actions }: AddFoodActions & { onClose
 
       {term !== '' && (
         <section className="mt-6">
-          <h3 className="mb-1.5 text-[15px] text-muted">Open Food Facts</h3>
+          <h3 className="label mb-3">Open Food Facts</h3>
           {online.state === 'idle' && (
             <button
               type="button"
               onClick={() => void searchOnline()}
-              className="flex w-full items-center gap-3 rounded-lg border border-dashed border-iron-3 px-4 py-3 text-left"
+              className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-iron-4 px-4 py-3 text-left"
             >
               <Globe size={20} className="text-plate-blue" aria-hidden="true" />
               {isBarcode(term) ? `Look up barcode ${term}` : `Search for “${term}”`}
@@ -130,7 +130,7 @@ export function AddFoodSheet({ onClose, ...actions }: AddFoodActions & { onClose
                 No products found for “{online.term}”. Try other words, scan it, or add it as a new food.
               </p>
             ) : (
-              <ul className="overflow-hidden rounded-lg bg-iron-2">
+              <ul className="overflow-hidden rounded-3xl bg-iron-2">
                 {online.hits.map((h, i) => (
                   <li key={h.barcode} className={i > 0 ? 'border-t border-iron-3' : ''}>
                     <button
@@ -161,7 +161,7 @@ function Action({ icon, label, onClick }: { icon: ReactNode; label: string; onCl
     <button
       type="button"
       onClick={onClick}
-      className="flex flex-col items-center gap-1.5 rounded-xl bg-iron-2 py-3 text-[14px] font-medium active:bg-iron-3"
+      className="flex flex-col items-center gap-1.5 rounded-3xl bg-iron-2 py-3 text-[14px] font-medium active:bg-iron-3"
     >
       <span aria-hidden="true">{icon}</span>
       {label}

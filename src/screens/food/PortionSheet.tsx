@@ -96,11 +96,11 @@ export function PortionSheet({
 
       {macros && (
         <div className="mt-8 grid grid-cols-2 gap-3" aria-live="polite">
-          <div className="rounded-xl bg-iron-2 px-4 py-3">
+          <div className="rounded-3xl bg-iron-2 px-4 py-3">
             <p className="numeral text-[32px] text-plate-red">{formatInt(macros.kcal)}</p>
             <p className="mt-1 text-[14px] text-muted">kcal</p>
           </div>
-          <div className="rounded-xl bg-iron-2 px-4 py-3">
+          <div className="rounded-3xl bg-iron-2 px-4 py-3">
             <p className="numeral text-[32px] text-plate-blue">{formatKg(macros.proteinG)}</p>
             <p className="mt-1 text-[14px] text-muted">g protein</p>
           </div>

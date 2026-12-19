@@ -1,5 +1,7 @@
+import type { WorkSet } from '../model/types'
 const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 })
 const oneDecimal = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 })
+const twoDecimals = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 })
 
 /** 1830 → "1,830" */
 export const formatInt = (n: number): string => whole.format(n)
@@ -26,3 +28,9 @@ export function formatShortDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number]
   return shortDate.format(new Date(y, m - 1, d))
 }
+
+/** "92.5 × 6", or "12 reps" with no added weight. */
+/** A load on the bar, keeping small plates: 81.25, 92.5, 100. */
+export const formatLoad = (n: number): string => twoDecimals.format(n)
+
+export const setText = (s: WorkSet): string => (s.kg > 0 ? `${formatLoad(s.kg)} × ${s.reps}` : `${s.reps} reps`)

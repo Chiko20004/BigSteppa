@@ -1,4 +1,4 @@
-import { PlateFace } from '../ui/Plate'
+import { Vinyl } from '../ui/Cover'
 import { FirebaseError } from 'firebase/app'
 import { signInWithEmailAndPassword } from 'firebase/auth'
 import { useState, type FormEvent } from 'react'
@@ -45,16 +45,11 @@ export function SignIn() {
 
   return (
     <form onSubmit={submit} className="mx-auto flex w-full max-w-sm flex-col gap-3">
-      <PlateFace
-        color="var(--color-plate-red)"
-        fraction={1}
-        marking="BigSteppa"
-        className="animate-plate-load mx-auto mb-6 w-[62%]"
-      >
-        <span className="display text-[44px] italic">BS</span>
-      </PlateFace>
-      <h1 className="display text-center text-[64px] italic">BigSteppa</h1>
-      <p className="mb-6 text-center text-muted">Sign in to pick up where you left off.</p>
+      <div className="relative mx-auto mb-8 aspect-square w-[64%]">
+        <Vinyl spinning className="absolute inset-0" />
+      </div>
+      <h1 className="goth text-center text-[64px] text-plate-red">BigSteppa</h1>
+      <p className="mb-6 text-center text-muted">Sign in to press play.</p>
       <input
         className={input}
         type="email"

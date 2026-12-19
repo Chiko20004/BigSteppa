@@ -1,4 +1,5 @@
 import { AppDataProvider } from './app/AppDataProvider'
+import { LibraryProvider } from './app/Library'
 import { LiveWorkoutBar } from './app/LiveWorkoutBar'
 import { TabBar } from './app/TabBar'
 import { useTab } from './app/tabs'
@@ -30,9 +31,11 @@ export default function App() {
 
 function Shell() {
   return (
-    <WorkoutLauncherProvider>
-      <Tabs />
-    </WorkoutLauncherProvider>
+    <LibraryProvider>
+      <WorkoutLauncherProvider>
+        <Tabs />
+      </WorkoutLauncherProvider>
+    </LibraryProvider>
   )
 }
 
@@ -44,7 +47,7 @@ function Tabs() {
     <>
       <main
         className={`mx-auto min-h-dvh max-w-lg pt-[var(--safe-top)] ${
-          active && tab !== 'train' ? 'pb-[calc(var(--tabbar-room)+68px)]' : 'pb-[calc(var(--tabbar-room)+8px)]'
+          active ? 'pb-[calc(var(--tabbar-room)+76px)]' : 'pb-[calc(var(--tabbar-room)+16px)]'
         }`}
       >
         <div key={tab} className="animate-rise">
@@ -54,9 +57,9 @@ function Tabs() {
           {tab === 'progress' && <ProgressScreen />}
         </div>
       </main>
-      {/* Train has its own big live card. */}
-      <LiveWorkoutBar hidden={tab === 'train'} />
-      <TabBar current={tab} onChange={setTab} />
+      <TabBar current={tab} onChange={setTab}>
+        <LiveWorkoutBar />
+      </TabBar>
     </>
   )
 }

@@ -29,10 +29,10 @@ export function Sheet({ title, onClose, children, footer, aside }: SheetProps) {
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="animate-sheet-in bg-rubber fixed inset-0 z-50 flex flex-col pt-[var(--safe-top)]"
+      className="animate-sheet-in fixed inset-0 z-50 flex flex-col bg-iron pt-[var(--safe-top)]"
     >
       <header className="flex items-center gap-3 px-5 pt-3 pb-3">
-        <h2 className="display min-w-0 flex-1 truncate text-[34px]">{title}</h2>
+        <h2 className="goth min-w-0 flex-1 truncate pt-1 text-[34px]">{title}</h2>
         {aside}
         <button
           type="button"

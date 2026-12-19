@@ -6,9 +6,12 @@ import { addDays, daysBetween } from '../../logic/dates'
 import { relativeDay } from '../../logic/home'
 import { exercisesUsed, weightChange, weightTrend } from '../../logic/progress'
 import { weighInsSinceQuery } from '../../lib/weighIns'
-import { recentWorkoutsQuery } from '../../lib/workouts'
-import type { LocalDate, WeighIn } from '../../model/types'
-import { formatDelta, formatKg, formatShortDate } from '../../ui/format'
+import type { GymWorkout, LocalDate, WeighIn } from '../../model/types'
+import { useLibrary } from '../../app/Library'
+import { compareSets, workingSets } from '../../logic/progression'
+import { SectionTitle } from '../../ui/music'
+import { PlaquesSection } from './Plaques'
+import { formatDelta, formatKg, formatShortDate, setText } from '../../ui/format'
 import { LineChart } from '../../ui/LineChart'
 import { MuscleThumb } from '../../ui/MuscleMap'
 import { musclesFor } from '../../data/exerciseMuscles'
@@ -17,8 +20,6 @@ import { WeighInSheet } from './WeighInSheet'
 
 /** How far back the weight chart goes. */
 const WEIGHT_DAYS = 180
-/** Sessions scanned to list the exercises you've done. */
-const RECENT_SESSIONS = 200
 
 export function ProgressScreen() {
   const [openExercise, setOpenExercise] = useState<string | null>(null)
@@ -28,10 +29,11 @@ export function ProgressScreen() {
   const weighIns = dataOr(useLiveQuery(`weighIns/${uid}/${from}`, () => weighInsSinceQuery(uid, from)), [])
 
   return (
-    <div className="flex flex-col gap-9 px-5 pt-4 pb-6">
-      <h1 className="display text-[52px]">Progress</h1>
+    <div className="px-5 pt-3 pb-6">
+      <h1 className="goth text-[48px]">Progress</h1>
+      <PlaquesSection />
       <BodyweightSection weighIns={weighIns} onLog={(date) => setWeighIn({ date })} />
-      <ExercisesSection onOpen={setOpenExercise} />
+      <SinglesSection onOpen={setOpenExercise} />
 
       {openExercise && <ExerciseProgressSheet exerciseId={openExercise} onClose={() => setOpenExercise(null)} />}
       {weighIn && <WeighInSheet existing={weighIns} initialDate={weighIn.date} onClose={() => setWeighIn(null)} />}
@@ -46,8 +48,8 @@ function BodyweightSection({ weighIns, onLog }: { weighIns: WeighIn[]; onLog: (d
 
   return (
     <section>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="label">Bodyweight</h2>
+      <div className="mt-11 mb-4 flex items-center justify-between">
+        <h2 className="goth text-[30px]">Bodyweight</h2>
         <button
           type="button"
           onClick={() => onLog()}
@@ -67,7 +69,7 @@ function BodyweightSection({ weighIns, onLog }: { weighIns: WeighIn[]; onLog: (d
           {points.length > 1 ? (
             <LineChart
               points={points.map((p) => ({ date: p.date, y: p.avg, dot: p.kg }))}
-              color="var(--color-chalk)"
+              color="var(--color-plate-red)"
               markers={false}
               format={formatKg}
               label={`Bodyweight 7-day average over ${points.length} weigh-ins`}
@@ -133,50 +135,55 @@ function BodyweightSection({ weighIns, onLog }: { weighIns: WeighIn[]; onLog: (d
   )
 }
 
-function ExercisesSection({ onOpen }: { onOpen: (exerciseId: string) => void }) {
-  const { uid, today, settings, exercisesById } = useAppData()
-  const recent = useLiveQuery(`progressWorkouts/${uid}`, () => recentWorkoutsQuery(uid, RECENT_SESSIONS))
-  const finished = dataOr(recent, []).filter((w) => w.durationMin !== null)
-  const used = exercisesUsed(finished)
+/** Your best set on every lift you've done, like a list of singles. Tap one for its charts. */
+function SinglesSection({ onOpen }: { onOpen: (exerciseId: string) => void }) {
+  const { today, settings, exercisesById } = useAppData()
+  const { done, ready } = useLibrary()
+  const gym = done.filter((w): w is GymWorkout => w.type === 'gym')
+  const used = exercisesUsed(done)
   const tracked = settings.trackedExerciseIds
   const ordered = [
     ...tracked.flatMap((id) => used.filter((u) => u.exerciseId === id)),
     ...used.filter((u) => !tracked.includes(u.exerciseId)),
   ]
+  const bestOf = (id: string) =>
+    gym
+      .flatMap((w) => w.entries.filter((e) => e.exerciseId === id).flatMap((e) => workingSets(e.sets)))
+      .sort(compareSets)[0]
 
   const when = (date: LocalDate) =>
     daysBetween(date, today) > 6 ? formatShortDate(date) : relativeDay(date, today)
 
   return (
     <section>
-      <h2 className="label mb-4">Exercises</h2>
-      {recent.status === 'loading' ? null : ordered.length === 0 ? (
+      <SectionTitle title="Singles" note="Your best set on each lift" />
+      {!ready ? null : ordered.length === 0 ? (
         <p className="text-muted">Finish a workout and every exercise you did shows up here, with charts and records.</p>
       ) : (
-        <ul className="overflow-hidden rounded-3xl bg-iron-2">
-          {ordered.map((u, i) => {
+        <ul>
+          {ordered.map((u) => {
             const exercise = exercisesById.get(u.exerciseId)
+            const best = bestOf(u.exerciseId)
             return (
-              <li key={u.exerciseId} className={i > 0 ? 'border-t border-iron-3' : ''}>
+              <li key={u.exerciseId} className="border-b border-iron-3 last:border-0">
                 <button
                   type="button"
                   onClick={() => onOpen(u.exerciseId)}
-                  className="flex w-full items-center gap-3.5 px-3.5 py-3 text-left active:bg-iron-3"
+                  className="flex w-full items-center gap-3.5 py-3 text-left active:bg-iron-2"
                 >
                   {exercise && <MuscleThumb targets={musclesFor(exercise)} size={46} />}
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="truncate font-semibold">{exercise?.name ?? 'Removed exercise'}</span>
+                      <span className="truncate font-bold">{exercise?.name ?? 'Removed exercise'}</span>
                       {tracked.includes(u.exerciseId) && (
-                        <span className="shrink-0 rounded-full bg-plate-green/15 px-2 py-0.5 text-[11px] font-bold text-plate-green">
-                          Tracked
-                        </span>
+                        <span className="shrink-0 rounded-[3px] bg-plate-red px-1.5 py-0.5 text-[10.5px] font-extrabold text-iron">On repeat</span>
                       )}
                     </span>
-                    <span className="block text-[14px] text-muted">
+                    <span className="block text-[13.5px] text-muted">
                       {u.sessions} {u.sessions === 1 ? 'session' : 'sessions'}, last {when(u.lastDate)}
                     </span>
                   </span>
+                  {best && <span className="numeral shrink-0 text-[22px]">{setText(best)}</span>}
                   <ChevronRight size={18} className="shrink-0 text-faint" aria-hidden="true" />
                 </button>
               </li>

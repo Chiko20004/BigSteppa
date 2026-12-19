@@ -101,6 +101,13 @@ export const exerciseHistoryQuery = (uid: string, exerciseId: string, max: numbe
     limit(max),
   )
 
+/**
+ * Every session, newest first. One person's training is a few hundred small
+ * documents at most, and the discography, plaques and volume numbers need
+ * them all. Served from the phone's cache after the first load.
+ */
+export const allWorkoutsQuery = (uid: string): Query<Workout> => query(workoutsCol(uid), orderBy('date', 'desc'))
+
 /** The most recent sessions, newest date first. */
 export const recentWorkoutsQuery = (uid: string, max: number): Query<Workout> =>
   query(workoutsCol(uid), orderBy('date', 'desc'), limit(max))

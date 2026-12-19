@@ -24,16 +24,33 @@ src/
     backup.ts                The backup file format
     muscles.ts               Muscle figures: highlights, best side, thumbnail close-ups
     steps.ts                 Step counts and the step-sync link
-  lib/                       Firebase layer (paths, reads, writes)
-  hooks/                     Live Firestore data, today's date
-  app/                       Shared app data, tabs, tab bar
-  screens/                   Home, goals, Train, Food, Progress, Settings (backup, targets, sign out)
-  ui/                        Plate rings, sheets, form fields, number formatting
-  index.css                  The color scheme: edit the @theme block to re-skin the app
+    music.ts                 Volume numbers, cover kinds, set suggestions, plaques, rotation
+    covers.ts                Album covers drawn as SVG for each session
+  lib/                       Firebase layer (paths, reads, writes), haptics, story image
+  hooks/                     Live Firestore data, today's date, count-up numbers
+  app/                       Shared app data, the session library, workout launcher, tab bar, mini player
+  screens/                   Home, goals, Train (Now playing, album pages), Food, Progress (plaques), Settings
+  ui/                        Covers, records, sheets, form fields, music pieces, number formatting
+  index.css                  The look: edit the @theme block to re-skin the app
 worker/                      The server: serves the app, plus /api/steps for the Shortcut
 firestore.rules              Only you can read or write your data
 firestore.indexes.json       Index for "every session with exercise X"
 ```
+
+## The look: music edition
+
+Sessions are releases. Onair red and black, record-sleeve cream, gold and
+platinum for plaques; Grenze Gotisch for titles, Archivo for everything else.
+
+- Home: today's sleeve with a record sliding out, calories as the song's
+  progress bar, protein as the volume, a big Play button to start a workout,
+  the week as a tracklist, tracked lifts as a chart.
+- A workout in progress is a Now playing screen: one exercise at a time, a
+  record button logs the set (the suggestion if you type nothing), rest runs on
+  the spinning record, Up next is the queue. A mini player stays above the tabs.
+- Finishing releases the session: an album page with a generated cover, a
+  "new single" sticker for records, liner notes and a story image to share.
+- Plaques for milestones are worked out from your sessions, nothing extra is stored.
 
 ## Firestore layout
 

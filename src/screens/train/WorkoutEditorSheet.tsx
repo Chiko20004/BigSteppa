@@ -9,11 +9,10 @@ import {
   draftsFromEntries,
   entriesFromDrafts,
   elapsedClock,
-  minutesSince,
   withoutEmpty,
   type EntryDraft,
 } from '../../logic/workoutEditor'
-import { strongestPerExercise, workoutStats, type PRHit } from '../../logic/prs'
+import { workoutStats, type PRHit } from '../../logic/prs'
 import { deleteWorkout, finishGymWorkout, saveWorkout } from '../../lib/workouts'
 import type { GymWorkout } from '../../model/types'
 import { Field, NumberInput, PrimaryButton } from '../../ui/fields'
@@ -36,7 +35,7 @@ const SAVE_DELAY_MS = 700
  */
 export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; onClose: () => void }) {
   const { uid, today } = useAppData()
-  const { startRest, stopRest, showSummary } = useWorkoutLauncher()
+  const { startRest, stopRest } = useWorkoutLauncher()
   const inProgress = workout.durationMin === null
   const [drafts, setDrafts] = useState<EntryDraft[]>(() => draftsFromEntries(workout.entries, newKey))
   const [date, setDate] = useState(workout.date)
@@ -83,13 +82,8 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
     [uid],
   )
 
-  // Record sets reported by each exercise, for the summary.
-  const [prsByEntry, setPrsByEntry] = useState<Record<string, PRHit[]>>({})
-  const reportPRs = useCallback(
-    (key: string, hits: PRHit[]) =>
-      setPrsByEntry((m) => (JSON.stringify(m[key] ?? []) === JSON.stringify(hits) ? m : { ...m, [key]: hits })),
-    [],
-  )
+  // Each exercise still reports its record sets; the album page works them out itself now.
+  const reportPRs = useCallback((_key: string, _hits: PRHit[]) => {}, [])
 
   const updateEntry = useCallback(
     (next: EntryDraft) => setDrafts((ds) => ds.map((d) => (d.key === next.key ? next : d))),
@@ -101,14 +95,6 @@ export function WorkoutEditorSheet({ workout, onClose }: { workout: GymWorkout; 
     done.current = true
     stopRest()
     finishGymWorkout(uid, current)
-    const stats = workoutStats(withoutEmpty(current.entries))
-    if (stats.sets > 0) {
-      showSummary({
-        durationMin: minutesSince(workout.startedAt, Date.now()),
-        stats,
-        prs: strongestPerExercise(drafts.flatMap((d) => prsByEntry[d.key] ?? [])),
-      })
-    }
     onClose()
   }
 
